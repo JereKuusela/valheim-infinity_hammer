@@ -68,7 +68,7 @@ public partial class ObjectSelection : BaseSelection
     Wrapper.SetActive(false);
 
     var zdo = view.GetZDO();
-    var prefabHash = zdo == null ? ZDOKeys.Hash(view.GetPrefabName()) : zdo.GetPrefab();
+    var prefabHash = zdo == null ? ZdoHelper.Hash(view.GetPrefabName()) : zdo.GetPrefab();
     DataEntry? data = zdo == null ? extraData : DataHelper.Merge(new(zdo), extraData);
 
     SingleUse = singleUse;
@@ -98,7 +98,7 @@ public partial class ObjectSelection : BaseSelection
     Wrapper = new GameObject();
     Wrapper.SetActive(false);
     var view = piece.GetComponent<ZNetView>();
-    var prefabHash = ZDOKeys.Hash(view.GetPrefabName());
+    var prefabHash = ZdoHelper.Hash(view.GetPrefabName());
     SelectedPrefab = UnityEngine.Object.Instantiate(view.gameObject, Wrapper.transform);
     // This shouldn't be needed but this mod probably calls SetupPlacementGhost somewhat incorrectly.
     // That causes something weird.
@@ -184,7 +184,7 @@ public partial class ObjectSelection : BaseSelection
         // Data from the blueprint includes the converted info column.
         var data = Blueprints.FilterObjectData(item.Data, Configuration.RemoveCreatorData);
         UpdateVisuals(previewChild, data);
-        Objects.Add(new SelectedObject(ZDOKeys.Hash(item.Prefab), IsScalable(view), data));
+        Objects.Add(new SelectedObject(ZdoHelper.Hash(item.Prefab), IsScalable(view), data));
       }
       catch (Exception e)
       {
@@ -345,8 +345,8 @@ public partial class ObjectSelection : BaseSelection
       {
         for (var i = 0; i < armorStand.m_slots.Count; i++)
         {
-          hash = HammerHelper.TryGetNameHash(data, ZDOKeys.Hash($"{i}_item"), out var h) ? h : 0;
-          var variant = data.TryGetInt(pars, ZDOKeys.Hash($"{i}_variant"), out var v) ? v : 0;
+          hash = HammerHelper.TryGetNameHash(data, ZdoHelper.Hash($"{i}_item"), out var h) ? h : 0;
+          var variant = data.TryGetInt(pars, ZdoHelper.Hash($"{i}_variant"), out var v) ? v : 0;
           armorStand.SetVisualItem(i, hash, variant);
         }
       }
@@ -405,7 +405,7 @@ public partial class ObjectSelection : BaseSelection
       var name = Utils.GetPrefabName(obj);
       // Place piece has pos and rot so ghost transform should only be used for scale.
       var tr = HammerHelper.GetPlacementGhost().transform;
-      var zdo = DataHelper.Init(ZDOKeys.Hash(name), pos, rot, tr.lossyScale, GetData(0));
+      var zdo = DataHelper.Init(ZdoHelper.Hash(name), pos, rot, tr.lossyScale, GetData(0));
       if (zdo != null)
         DungeonRooms.Reposition(zdo, tr);
       return ZNetScene.instance.GetPrefab(name);

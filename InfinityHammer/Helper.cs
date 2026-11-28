@@ -339,7 +339,7 @@ public static class HammerHelper
     }
     if (data.TryGetString(pars, key, out var str))
     {
-      hash = ZDOKeys.Hash(str);
+      hash = ZdoHelper.Hash(str);
       return true;
     }
     hash = 0;

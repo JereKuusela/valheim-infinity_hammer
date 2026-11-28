@@ -1,3 +1,9 @@
+- v1.97
+  - Adds placement info to the crosshair while building. Thanks Zeall!
+  - Adds tool key hints to the build menu UI. Thanks Zeall!
+  - Fixes tool swapping not working correctly when using vanilla copy piece feature. Thanks Zeall!
+  - Fixes error with Jotunn mod when build menu had too many categories. Thanks Zeall!
+
 - v1.96
   - Adds new field to tool to specify in which build menu materials they appear.
   - Adds negative value support to tool index.
