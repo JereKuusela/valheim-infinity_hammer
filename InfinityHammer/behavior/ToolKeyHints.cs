@@ -46,6 +46,11 @@ public static class ToolKeyHints
     ShownShape = shape;
     ShownSnap = snap;
     HideVanilla(wheel!);
+    // Tools add many key hints so removing basic ones decreases clutter.
+    HideVanilla(row!.Find("Place"));
+    HideVanilla(row!.Find("Remove"));
+    HideVanilla(row!.Find("Copy"));
+    HideVanilla(row!.Find("BuildMenu"));
     if (!snap)
     {
       HideVanilla(key!);

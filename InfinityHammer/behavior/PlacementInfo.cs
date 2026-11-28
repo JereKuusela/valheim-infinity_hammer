@@ -43,7 +43,7 @@ public static class PlacementInfo
       Text = "";
     }
     var tr = ghost!.transform;
-    var status = player.m_placementStatus;
+    var status = Restrictions.OriginalStatus;
     if (tr.position == Position && tr.rotation == Rotation && status == Status) return Text;
     Position = tr.position;
     Rotation = tr.rotation;
@@ -62,11 +62,7 @@ public static class PlacementInfo
     Player.PlacementStatus.PrivateZone => "$msg_privatezone",
     Player.PlacementStatus.MoreSpace => "$msg_needspace",
     Player.PlacementStatus.NoTeleportArea => "$msg_noteleportarea",
-    Player.PlacementStatus.Invalid => "$msg_invalidplacement",
-    Player.PlacementStatus.NoRayHits => "$msg_invalidplacement",
     Player.PlacementStatus.ExtensionMissingStation => "$msg_extensionmissingstation",
-    Player.PlacementStatus.WrongBiome => "$msg_wrongbiome",
-    Player.PlacementStatus.NeedCultivated => "$msg_needcultivated",
     Player.PlacementStatus.NeedDirt => "$msg_needdirt",
     Player.PlacementStatus.NotInDungeon => "$msg_notindungeon",
     Player.PlacementStatus.DeepSnow => "$msg_snowtoodeep",
@@ -79,14 +75,19 @@ public static class PlacementInfo
     List<Func<IEnumerable<string>>> rules = [];
     var piece = prefab.GetComponent<Piece>();
     var biomeChecked = piece && piece.m_onlyInBiome != Heightmap.Biome.None;
+    var cultivatedChecked = piece && piece.m_cultivatedGroundOnly;
+    if (biomeChecked || cultivatedChecked) rules.Add(() => PieceRule(piece!, ghost));
     if (prefab.TryGetComponent(out Beehive beehive)) rules.Add(() => Beehive(beehive, ghost, biomeChecked));
     if (prefab.TryGetComponent(out Fermenter fermenter)) rules.Add(() => Shelter(Point(fermenter.m_roofCheckPoint, ghost), 0.7f, "$piece_fermenter_needroof", "$piece_fermenter_exposed"));
-    if (prefab.TryGetComponent(out Bed bed)) rules.Add(() => Shelter(Point(bed.m_spawnPoint, ghost), 0.8f, "$msg_bedneedroof", "$msg_bedtooexposed"));
+    if (prefab.TryGetComponent(out Bed bed)) rules.Add(() => Bed(bed, ghost));
+    if (prefab.TryGetComponent(out CookingStation cooking) && cooking.m_requireFire) rules.Add(() => CookingStation(cooking, ghost));
+    var wisp = prefab.GetComponentInChildren<WispSpawner>();
+    if (wisp && wisp.m_maxCover > 0f) rules.Add(() => WispSpawner(wisp, ghost));
     if (prefab.TryGetComponent(out CraftingStation station)) rules.Add(() => Station(station, ghost));
     if (prefab.TryGetComponent(out Fireplace fireplace)) rules.Add(() => Fireplace(fireplace, ghost));
     if (prefab.TryGetComponent(out Smelter smelter)) rules.Add(() => Smelter(smelter, ghost));
     if (prefab.TryGetComponent(out Windmill windmill)) rules.Add(() => Windmill(windmill, ghost));
-    if (prefab.TryGetComponent(out Plant plant)) rules.Add(() => Plant(plant, ghost, biomeChecked));
+    if (prefab.TryGetComponent(out Plant plant)) rules.Add(() => Plant(plant, ghost, biomeChecked, cultivatedChecked));
     if (piece && piece.m_comfort > 0 && ghost.TryGetComponent(out Piece ghostPiece)) rules.Add(() => Comfort(ghostPiece));
     return rules;
   }
@@ -96,6 +97,7 @@ public static class PlacementInfo
   private static string Game(string token) => Localization.instance.Localize(token);
   private static string Detail(string value) => " (" + value + ")";
   private static string Needs(float cover, float limit) => Detail($"cover {Percent(cover)}, needs {Limit(limit)} {Red("↑")}");
+  private static string Max(float cover, float limit) => Detail($"cover {Percent(cover)}, max {Limit(limit)} {Red("↓")}");
   private static string Yellow(string value) => "<color=yellow>" + value + "</color>";
   private static string Red(string value) => "<color=red>" + value + "</color>";
   private static string Green(string value) => "<color=green>" + value + "</color>";
@@ -112,6 +114,20 @@ public static class PlacementInfo
     return string.Join(", ", names.Take(names.Count - 1)) + " or " + names.Last();
   }
 
+  private static IEnumerable<string> PieceRule(Piece obj, Transform ghost)
+  {
+    var pos = ghost.position;
+    var biome = Heightmap.FindBiome(pos);
+    if (obj.m_onlyInBiome != Heightmap.Biome.None && (biome & obj.m_onlyInBiome) == 0) yield return Game("$msg_wrongbiome") + Detail($"{BiomeName(biome)}, needs {Biomes(obj.m_onlyInBiome)}");
+    if (obj.m_cultivatedGroundOnly && !IsCultivated(pos)) yield return Game("$msg_needcultivated");
+  }
+
+  private static bool IsCultivated(Vector3 pos)
+  {
+    var heightmap = Heightmap.FindHeightmap(pos);
+    return !heightmap || heightmap.IsCultivated(pos);
+  }
+
   private static IEnumerable<string> Shelter(Vector3 point, float limit, string roofText, string exposedText)
   {
     Cover.GetCoverForPoint(point, out var cover, out var roof);
@@ -125,7 +141,27 @@ public static class PlacementInfo
     if (!biomeChecked && (biome & obj.m_biome) == 0) yield return Game(obj.m_areaText) + Detail($"{BiomeName(biome)}, needs {Biomes(obj.m_biome)}");
     if (obj.m_maxCover <= 0f) yield break;
     Cover.GetCoverForPoint(Point(obj.m_coverPoint, ghost), out var cover, out _);
-    if (cover >= obj.m_maxCover) yield return Game(obj.m_freespaceText) + Detail($"cover {Percent(cover)}, max {Limit(obj.m_maxCover)} {Red("↓")}");
+    if (cover >= obj.m_maxCover) yield return Game(obj.m_freespaceText) + Max(cover, obj.m_maxCover);
+  }
+
+  private static IEnumerable<string> WispSpawner(WispSpawner obj, Transform ghost)
+  {
+    Cover.GetCoverForPoint(Point(obj.m_coverPoint, ghost), out var cover, out _);
+    if (cover >= obj.m_maxCover) yield return Game(obj.m_noSpaceString) + Max(cover, obj.m_maxCover);
+  }
+
+  private static IEnumerable<string> Bed(Bed obj, Transform ghost)
+  {
+    foreach (var line in Shelter(Point(obj.m_spawnPoint, ghost), 0.8f, "$msg_bedneedroof", "$msg_bedtooexposed"))
+      yield return line;
+    if (!EffectArea.IsPointInsideArea(ghost.position, EffectArea.Type.Heat)) yield return Game("$msg_bednofire");
+  }
+
+  private static IEnumerable<string> CookingStation(CookingStation obj, Transform ghost)
+  {
+    var points = obj.m_fireCheckPoints != null && obj.m_fireCheckPoints.Length > 0 ? obj.m_fireCheckPoints.Select(p => Point(p, ghost)) : [ghost.position];
+    var lit = points.All(p => obj.m_cheapFireCheck ? EffectArea.IsPointPlus025InsideBurningArea(p) : EffectArea.IsPointInsideArea(p, EffectArea.Type.Burning, obj.m_fireCheckRadius));
+    if (!lit) yield return Game("$msg_needfire");
   }
 
   private static IEnumerable<string> Station(CraftingStation obj, Transform ghost)
@@ -170,16 +206,18 @@ public static class PlacementInfo
     yield return "Wind power: " + Percent(1f - cover) + Detail("cover " + Percent(cover));
   }
 
-  private static IEnumerable<string> Plant(Plant obj, Transform ghost, bool biomeChecked)
+  private static IEnumerable<string> Plant(Plant obj, Transform ghost, bool biomeChecked, bool cultivatedChecked)
   {
     var pos = ghost.position;
     var biome = Heightmap.FindBiome(pos);
-    if (!biomeChecked && (biome & obj.m_biome) == 0) yield return Game("$piece_plant_wrongbiome") + Detail($"{BiomeName(biome)}, grows in {Biomes(obj.m_biome)}");
+    if (!biomeChecked && (biome & obj.m_biome) == 0) yield return Game("$piece_plant_wrongbiome") + Detail($"grows in {Biomes(obj.m_biome)}");
+    if (!cultivatedChecked && obj.m_needCultivatedGround && !IsCultivated(pos)) yield return Game("$piece_plant_notcultivated");
     if (!obj.m_tolerateHeat && biome == Heightmap.Biome.AshLands && !ShieldGenerator.IsInsideShield(pos)) yield return Game("$piece_plant_toohot") + Detail("needs a shield");
     if (!obj.m_tolerateCold && (biome == Heightmap.Biome.DeepNorth || biome == Heightmap.Biome.Mountain) && !ShieldGenerator.IsInsideShield(pos)) yield return Game("$piece_plant_toocold") + Detail("needs a shield");
     if (RoofMask == 0) RoofMask = LayerMask.GetMask("Default", "static_solid", "piece");
     if (Physics.Raycast(pos, Vector3.up, 100f, RoofMask)) yield return Game("$piece_plant_nosun");
     if (!HaveGrowSpace(obj, ghost)) yield return Game("$piece_plant_nospace") + Detail(Yellow(obj.m_growRadius.ToString("0.#") + " m"));
+    if (obj.m_attachDistance > 0f && !obj.GetClosestAttachObject(pos)) yield return Game("$piece_plant_nowall") + Detail(Yellow(obj.m_attachDistance.ToString("0.#") + " m"));
   }
 
   private static bool HaveGrowSpace(Plant obj, Transform ghost)

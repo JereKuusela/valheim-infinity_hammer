@@ -28,9 +28,13 @@ public static class Restrictions
     if (Configuration.AllowInDungeons) piece.m_allowedInDungeons = true;
   }
 
+  ///<summary>Placement status before restrictions were ignored.</summary>
+  public static Player.PlacementStatus OriginalStatus;
+
   [HarmonyPatch(typeof(Player), nameof(Player.UpdatePlacementGhost)), HarmonyFinalizer]
   static void UnlockPlacementFinalizer(Player __instance)
   {
+    OriginalStatus = __instance.m_placementStatus;
     if (!__instance.m_placementGhost) return;
     if (!__instance.m_placementGhost.activeSelf) return;
     // These three are handled by other settings in other places.
