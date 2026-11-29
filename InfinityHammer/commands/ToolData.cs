@@ -110,6 +110,8 @@ public class Tool
       {
         if (!IsNamed(pieces[i], name)) continue;
         slot = before ? i : i + 1;
+        while (!before && slot < pieces.Count && pieces[slot] is BuildMenuTool { tool: { } other } && other.index.Equals(index, StringComparison.OrdinalIgnoreCase))
+          slot++;
         break;
       }
       if (slot < 0) return -1;

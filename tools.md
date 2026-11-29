@@ -58,9 +58,9 @@ Following fields are available:
   - Negative number: Position from the end (-1 is the last).
   - Piece or tool name: Placed after that piece (for example `piece_repair` or `Pipette`).
     - Pieces can also be matched by their displayed name (for example `Level ground`), but this only works for the language it was written in.
+    - Multiple tools after the same piece keep their order.
   - Name starting with `-`: Placed before that piece (for example `-mud_road`).
-  - If the named piece is not in the shown list, the tool is hidden.
-    - This also applies when the piece is hidden by the search.
+  - If the named piece is not in the shown list, the tool is added after the previous tool.
   - Without `categories` or `materials`, the tool is shown in every usage/material tag that contains the named piece.
   - If not set, the tool is added after the previous tool.
 
