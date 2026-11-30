@@ -55,6 +55,9 @@
     <Reference Include="assembly_guiutils.dll" Publicize="true">
       <HintPath>$(ManagedDir)\assembly_guiutils.dll</HintPath>
     </Reference>
+    <Reference Include="gui_framework">
+      <HintPath>$(ManagedDir)\gui_framework.dll</HintPath>
+    </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(ManagedDir)\Unity.TextMeshPro.dll</HintPath>
     </Reference>
