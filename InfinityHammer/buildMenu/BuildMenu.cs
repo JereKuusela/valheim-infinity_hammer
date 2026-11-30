@@ -68,10 +68,17 @@ public class TakeOverBuildMenu
   [HarmonyPatch(typeof(Player), nameof(Player.SetSelectedPiece), typeof(Piece)), HarmonyFinalizer]
   static void SelectPieceFinalizer() => Selecting = false;
 
+  [HarmonyPatch(typeof(Player), nameof(Player.SetBuildCategory), typeof(Piece.PieceCategory)), HarmonyPrefix]
+  static bool SetBuildCategoryPrefix(Player __instance, Piece.PieceCategory category)
+  {
+    if (!Selecting) return true;
+    __instance.m_buildPieces.SetCategory(category);
+    return false;
+  }
+
   [HarmonyPatch(typeof(PieceTable), nameof(PieceTable.UpdateAvailable)), HarmonyPrefix]
   static bool UpdateAvailablePrefix(PieceTable __instance)
   {
-    if (Selecting) return false;
     if (Hammer.IsInfinityHammer(__instance))
     {
       CustomBuildMenu.HandleCustomMenuMode(__instance);
@@ -82,7 +89,7 @@ public class TakeOverBuildMenu
   [HarmonyPatch(typeof(PieceTable), nameof(PieceTable.UpdateAvailable)), HarmonyPostfix, HarmonyPriority(Priority.Low)]
   static void UpdateAvailablePostfix(PieceTable __instance)
   {
-    if (Selecting || !Player.m_localPlayer || __instance != Player.m_localPlayer.m_buildPieces) return;
+    if (!Player.m_localPlayer || __instance != Player.m_localPlayer.m_buildPieces) return;
     // Native UI only refreshes when the piece count changes.
     if (Hud.instance) Hud.instance.m_buildUi.m_availablePieceCount = -1;
     if (!Configuration.ToolsEnabled) return;
