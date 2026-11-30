@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using HarmonyLib;
 namespace InfinityHammer;
 
@@ -10,17 +11,30 @@ internal sealed class PinnedPieceList(IPieceList original, bool reorder) : IPiec
   private readonly ByMaterialPieceList? materials = original as ByMaterialPieceList;
   // Tool categories/materials that no piece uses, shown before the native tags.
   private readonly List<(int id, string name, string display)> extraTags = [];
+  private readonly List<int> tagOrder = [];
+  public int ShowAllIndex { get; private set; }
   public string DisplayName => original.DisplayName;
   public bool ShowTags => original.ShowTags;
   public bool CanCustomizeTags => original.CanCustomizeTags;
   public int TagCount => extraTags.Count + original.TagCount;
   public int TagSeparatorIndex => original.TagSeparatorIndex < 0 ? -1 : original.TagSeparatorIndex + extraTags.Count;
-  public string GetTagDisplayName(int index) => index < extraTags.Count ? extraTags[index].display : original.GetTagDisplayName(index - extraTags.Count);
-  public int GetTagIdByIndex(int index) => index < extraTags.Count ? extraTags[index].id : original.GetTagIdByIndex(index - extraTags.Count);
+  public string GetTagDisplayName(int index)
+  {
+    index = ToUnsorted(index);
+    return index < extraTags.Count ? extraTags[index].display : original.GetTagDisplayName(index - extraTags.Count);
+  }
+  public int GetTagIdByIndex(int index)
+  {
+    index = ToUnsorted(index);
+    return index < extraTags.Count ? extraTags[index].id : original.GetTagIdByIndex(index - extraTags.Count);
+  }
+  private int ToUnsorted(int index) => index < tagOrder.Count ? tagOrder[index] : index;
   public void UpdateAvailableTags(PieceTable buildTool)
   {
     original.UpdateAvailableTags(buildTool);
     extraTags.Clear();
+    tagOrder.Clear();
+    ShowAllIndex = 0;
     if (Hammer.IsInfinityHammer(buildTool) || !reorder) return;
     HashSet<int> existing = [.. Enumerable.Range(0, original.TagCount).Select(original.GetTagIdByIndex)];
     foreach (var piece in buildTool.m_availablePieces)
@@ -35,6 +49,26 @@ internal sealed class PinnedPieceList(IPieceList original, bool reorder) : IPiec
         if (existing.Add(id)) extraTags.Add((id, key, display));
       }
     }
+    if (original is HammerPieceList) SortTags();
+  }
+  private void SortTags()
+  {
+    if (Configuration.PrioritizedCategories.Length == 0) return;
+    List<string> names = [.. extraTags.Select(extra => extra.name), .. Enumerable.Range(0, original.TagCount).Select(GetTagName)];
+    foreach (var category in Configuration.PrioritizedCategories)
+    {
+      if (category == "all") ShowAllIndex = tagOrder.Count;
+      var index = names.IndexOf(category);
+      if (index >= 0 && !tagOrder.Contains(index)) tagOrder.Add(index);
+    }
+    tagOrder.AddRange(Enumerable.Range(0, names.Count).Except(tagOrder).ToList());
+  }
+  private string GetTagName(int index)
+  {
+    var usages = System.Enum.GetNames(typeof(Piece.UsageTagFlags));
+    var id = original.GetTagIdByIndex(index);
+    var name = id >= 0 && id < usages.Length ? usages[id] : Localization.instance.Localize(original.GetTagDisplayName(index));
+    return name.ToLowerInvariant();
   }
   private static (string name, string display) ResolveMaterial(string name)
   {
@@ -129,6 +163,34 @@ internal sealed class PinnedPieceList(IPieceList original, bool reorder) : IPiec
       if (add) pieces.Add(piece);
     }
   }
+}
+
+[HarmonyPatch(typeof(BuildUi), nameof(BuildUi.PlaceSeparator))]
+internal static class ShowAllPosition
+{
+  private static void Prefix(BuildUi __instance)
+  {
+    if (__instance.m_pieceLists[__instance.m_currentPieceList] is not PinnedPieceList list) return;
+    var showAll = __instance.m_showAllTagsButton.transform;
+    showAll.SetAsFirstSibling();
+    if (list.ShowAllIndex > 0)
+      showAll.SetSiblingIndex(__instance.m_tagButtons[list.ShowAllIndex - 1].transform.GetSiblingIndex());
+  }
+}
+
+[HarmonyPatch(typeof(BuildUi), nameof(BuildUi.UpdateTagButtons))]
+internal static class FirstTagSelection
+{
+  private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+  {
+    return new CodeMatcher(instructions)
+      .MatchForward(false, new CodeMatch(OpCodes.Ldc_I4_M1))
+      .SetAndAdvance(OpCodes.Ldarg_0, null)
+      .InsertAndAdvance(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(FirstTagSelection), nameof(GetFirstTag))))
+      .InstructionEnumeration();
+  }
+  private static int GetFirstTag(BuildUi ui) =>
+    ui.m_pieceLists[ui.m_currentPieceList] is PinnedPieceList { ShowAllIndex: > 0 } && ui.m_tagButtons.Count > 0 ? ui.m_tagButtons[0].m_tagId : -1;
 }
 
 [HarmonyPatch(typeof(BuildUi), nameof(BuildUi.UpdateSearch))]

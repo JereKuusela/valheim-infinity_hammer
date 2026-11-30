@@ -114,6 +114,8 @@ The config has keybindings for two modifier keys. These can be used in the comma
 - Command height amount (default: `0.1`): How much the height changes when zooming.
 - Tool included ids: Ids that are included in the tool commands.
 - Tool ignored ids: Ids that are ignored in the tool commands.
+- Prioritized categories: Categories that are shown first in the build menu (names separated by ,).
+  - Use `all` to set the position of "Show All".
 
 ## Binds
 
