@@ -33,7 +33,7 @@ public static class Hammer
     if (!build) return;
     var category = build.GetSelectedCategory();
     if (build.m_selectedPiece.Length <= (int)category) return;
-    build.m_selectedPiece[(int)category] = new(0, 0);
+    build.m_selectedPiece[(int)category] = GetRepairIndex(build, category);
   }
   public static void SelectRepairIfEmpty()
   {
@@ -43,8 +43,15 @@ public static class Hammer
     {
       if (build.m_selectedPiece.Length <= (int)category) return;
       if (build.m_selectedPiece[(int)category].x == -1)
-        build.m_selectedPiece[(int)category] = new(0, 0);
+        build.m_selectedPiece[(int)category] = GetRepairIndex(build, category);
     }
+  }
+  private static Vector2Int GetRepairIndex(PieceTable build, Piece.PieceCategory category)
+  {
+    var tabs = build.m_availablePiecesByCategory;
+    if (tabs.Count <= (int)category) return new(0, 0);
+    var i = tabs[(int)category].FindIndex(p => p.m_repairPiece || p.m_removePiece);
+    return i < 0 ? new(0, 0) : new(i % PieceTable.m_gridWidth, i / PieceTable.m_gridWidth);
   }
 
   private static bool OriginalUseDurability = false;
