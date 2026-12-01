@@ -51,13 +51,13 @@ public class HammerSelect
   }
   private static ZNetView GetCenter(ZNetView[] views, HammerParameters pars)
   {
+    var hovered = Selector.GetHovered(Configuration.Range, pars.Included, pars.Ignored);
+    if (hovered && views.Contains(hovered)) return hovered!;
     if (!Configuration.UnfreezeOnSelect && Position.Override is Vector3 frozen)
     {
       var view = views.FirstOrDefault(v => Vector3.Distance(v.transform.position, frozen) < 0.01f);
       if (view) return view;
     }
-    var hovered = Selector.GetHovered(Configuration.Range, pars.Included, pars.Ignored);
-    if (hovered && views.Contains(hovered)) return hovered!;
     Bounds bounds = new(views[0].transform.position, Vector3.zero);
     foreach (var view in views) bounds.Encapsulate(view.transform.position);
     var sorted = views.OrderBy(v => Utils.DistanceXZ(v.transform.position, bounds.center)).ToArray();
