@@ -113,12 +113,7 @@ public class HammerBlueprintCommand : TextReceiver
 
   private static void RegisterAutoComplete(string command)
   {
-    AutoComplete.Register(command, (index, subIndex) =>
-    {
-      if (index == 0) return GetBlueprints();
-      return ["c", "center", "d", "data", "sc", "scale", "s", "snap", "sm", "smooth"];
-    },
-    new() {
+    Dictionary<string, Func<int, List<string>>> namedFetchers = new() {
       { "scale", index => ParameterInfo.Scale("scale", "Size of the object (if the object can be scaled).", index) },
       { "sc", index => ParameterInfo.Scale("scale", "Size of the object (if the object can be scaled).", index) },
       { "center", index => ParameterInfo.ObjectIds},
@@ -127,9 +122,16 @@ public class HammerBlueprintCommand : TextReceiver
       { "s", index => ParameterInfo.ObjectIds},
       { "data", index => ["true", "false"]},
       { "d", index => ["true", "false"]},
-      { "smooth", index => ParameterInfo.Create("Terrain smooth (0.0-1.0) for heigh or height,paint.") },
-      { "sm", index => ParameterInfo.Create("Terrain smooth (0.0-1.0) for height or or height,paint.") },
-    });
+      { "smooth", index => ParameterInfo.Create("Terrain smooth (0.0-1.0) for height or height,paint.") },
+      { "sm", index => ParameterInfo.Create("Terrain smooth (0.0-1.0) for height or height,paint.") },
+    };
+    List<string> named = [.. namedFetchers.Keys];
+    named.Sort();
+    AutoComplete.Register(command, (index, subIndex) =>
+    {
+      if (index == 0) return GetBlueprints();
+      return named;
+    }, namedFetchers);
   }
 
   public HammerBlueprintCommand()
