@@ -19,6 +19,8 @@ public partial class Configuration
   public static bool HidePieceHealth => hidePieceHealth.Value && Enabled;
   public static ConfigEntry<bool> hidePlacementInfo;
   public static bool HidePlacementInfo => hidePlacementInfo.Value && Enabled;
+  public static ConfigEntry<bool> hideFreezeIcon;
+  public static bool HideFreezeIcon => hideFreezeIcon.Value && Enabled;
 #nullable enable
   public static void InitVisuals(ConfigWrapper wrapper)
   {
@@ -29,6 +31,7 @@ public partial class Configuration
     hideSupportColor = wrapper.Bind(section, "No support indicator", false, "Hides the color that shows support.");
     hidePieceHealth = wrapper.Bind(section, "No health indicator", false, "Hides the piece health bar.");
     hidePlacementInfo = wrapper.Bind(section, "No placement info", false, "Hides the placement info next to the crosshair.");
+    hideFreezeIcon = wrapper.Bind(section, "No freeze icon", false, "Hides the status effect icon of the frozen placement.");
   }
 }
 
