@@ -127,6 +127,7 @@ public class Initialize
     new HammerLocationCommand();
     new HammerBlueprintCommand();
     new HammerMoveCommand();
+    new HammerMoveModeCommand();
     new HammerOffsetCommand();
     new HammerPlaceCommand();
     new HammerRepairCommand();
