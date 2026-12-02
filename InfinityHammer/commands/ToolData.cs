@@ -53,6 +53,8 @@ public class ToolData
   public int? tabIndex;
   [DefaultValue("")]
   public string index = "";
+  [DefaultValue("")]
+  public string rowBreak = "";
   // Non-public so YamlDotNet's default field serialization skips it.
   internal bool IsDefaultData = false;
 }
@@ -91,6 +93,8 @@ public class Tool
   public bool SnapPiece => snapPiece == "true" || HammerHelper.IsDown(snapPiece);
   public bool Instant;
   public int? TabIndex;
+  public bool BreakBefore;
+  public bool BreakAfter;
   private readonly string index;
   public bool FollowsPiece => index != "" && !int.TryParse(index, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
   public string TargetPiece => index.StartsWith("-", StringComparison.Ordinal) ? index.Substring(1) : index;
@@ -174,6 +178,9 @@ public class Tool
     Materials = materials.Count == 0 ? null : new(materials, StringComparer.OrdinalIgnoreCase);
     targetEdge = data.targetEdge;
     index = data.index.Trim();
+    var rowBreak = data.rowBreak.Trim().ToLowerInvariant();
+    BreakBefore = rowBreak is "before" or "both";
+    BreakAfter = rowBreak is "after" or "both";
     Commands = data.commands == null ? GetCommands(data.command) : [.. data.commands.Select(c => new CommandValue(c.command, c.keys))];
     Instant = Commands.All(c => !c.Command.Contains("<") && !c.Command.Contains("hammer "));
     Instant = data.instant == null ? Instant : (bool)data.instant;

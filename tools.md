@@ -63,6 +63,8 @@ Following fields are available:
     - This also applies when the piece is hidden by the search.
   - Without `categories` or `materials`, the tool is shown in every usage/material tag that contains the named piece.
   - If not set, the tool is added after the previous tool.
+- rowBreak: Starts a new row in the build menu (`before`, `after` or `both`).
+  - This has no effect in the search or in the favorites.
 
 ## Command parameters
 
