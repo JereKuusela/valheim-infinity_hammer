@@ -34,15 +34,16 @@ public class ToolManager
   private static void CreateAlias()
   {
     var pars = "from=<x>,<z>,<y> circle=<r>-<r2> angle=<a> rect=<w>-<w2>,<d>";
-    var parsSpawn = "from=<x>,<z>,<y> radius=<r>-<r2>";
     var parsTo = "to=<x>,<z>,<y> circle=<r>-<r2> rect=<w>-<w2>,<d>";
     var sub = ServerDevcommands.Settings.Substitution;
     AliasManager.AddAlias("tool_terrain", $"terrain {pars}");
     AliasManager.AddAlias("t_t", "tool tool_terrain");
     AliasManager.AddAlias("tool_object", $"object {pars} height=<h> ignore=<ignore> id=<include>");
     AliasManager.AddAlias("t_o", "tool tool_object");
-    AliasManager.AddAlias("tool_spawn", $"spawn_object {sub} {parsSpawn}");
+    AliasManager.AddAlias("tool_spawn", $"spawn_object {sub} {pars}");
     AliasManager.AddAlias("t_s", "tool tool_spawn");
+    AliasManager.AddAlias("tool_vegetation", $"spawn_vegetation {pars} ignore=<ignore> id=<include>");
+    AliasManager.AddAlias("t_v", "tool tool_vegetation");
     AliasManager.AddAlias("tool_terrain_to", $"terrain {parsTo}");
     // Bit pointless but kept for legacy.
     AliasManager.AddAlias("tool_slope", "tool_terrain_to slope");

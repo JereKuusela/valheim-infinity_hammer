@@ -93,7 +93,7 @@ Following parameters can be used in the command:
 - `<mod2>`: Modifier key 2.
 - `<alt>`: Alt key.
 
-To simplify the usage, following aliases are available `tool_object`, `tool_terrain` and `tool_spawn`. These use the `object`, `terrain` and `spawn_objects` commands from World Edit Commands while containing correct parameters for different shapes.
+To simplify the usage, following aliases are available `tool_object`, `tool_terrain`, `tool_spawn` and `tool_vegetation`. These use the `object`, `terrain`, `spawn_objects` and `spawn_vegetation` commands from World Edit Commands while containing correct parameters for different shapes.
 
 Additionally there are `tool_terrain_to` and `tool_slope` for edge targeted commands.
 
