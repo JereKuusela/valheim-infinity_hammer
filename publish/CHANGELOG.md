@@ -1,3 +1,8 @@
+- v1.98
+  - Adds `tool_vegetation` alias for the new `spawn_vegetation` command.
+  - Fixes hammer terrain and hammer paint not working as the first parameter. Thanks Zeall!
+  - Fixes missing parameters in the hammer and hammer_mark autocomplete. Thanks Zeall!
+
 - v1.97
   - Adds placement info to the crosshair while building. Thanks Zeall!
   - Adds tool key hints to the build menu UI. Thanks Zeall!
