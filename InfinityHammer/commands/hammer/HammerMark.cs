@@ -34,18 +34,21 @@ public class HammerMark
 
   public HammerMark()
   {
-    List<string> named = ["connect", "include", "ignore"];
-    named.Sort();
-    AutoComplete.Register("hammer_mark", (index, subIndex) =>
-    {
-      if (index == 0) return ParameterInfo.ObjectIds;
-      return named;
-    }, new() {
-      { "connect", index => ParameterInfo.Create("Selects whole building.") },
+    Dictionary<string, Func<int, List<string>>> namedFetchers = new() {
+      { "connect", index => ParameterInfo.Create("connect", "key", "Selects whole building if the key is down. Use without = to enable.") },
+      { "angle", index => ParameterInfo.Create("angle", "degrees", "Direction of the rectangle when used with <color=yellow>rect</color>.") },
+      { "circle", index => ParameterInfo.CreateWithMinMax("circle", "number", "Radius of the selected area.") },
+      { "from", index => ParameterInfo.XZY("from", "Overrides the player position when doing an area selection", index) },
+      { "height", index => ParameterInfo.Create("height", "number", "Height of the selected area from the center position (down if negative).") },
+      { "rect", index => index == 0 ? ParameterInfo.Create("rect=<color=yellow>size</color> or rect=<color=yellow>width</color>,depth", "Size of the selected area.")
+        : index == 1 ? ParameterInfo.Create("rect=width,<color=yellow>depth</color>", "Size of the selected area.") : ParameterInfo.None },
       { "include", index => ParameterInfo.ObjectIds },
       { "ignore", index => ParameterInfo.ObjectIds },
-    });
-    AutoComplete.Register("hammer_mark", (int index, int subIndex) => ParameterInfo.None);
+      { "type", index => ParameterInfo.Components },
+    };
+    List<string> named = [.. namedFetchers.Keys, "connect="];
+    named.Sort();
+    AutoComplete.Register("hammer_mark", (index, subIndex) => named, namedFetchers);
     Helper.Command("hammer_mark", "- Marks the selected object for later selection.", (args) =>
     {
       HammerParameters pars = new(args);

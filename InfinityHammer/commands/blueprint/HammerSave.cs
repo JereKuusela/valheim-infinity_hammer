@@ -202,11 +202,7 @@ public class HammerSaveCommand : TextReceiver
 
   public HammerSaveCommand()
   {
-    AutoComplete.Register("hammer_save", index =>
-    {
-      if (index == 0) return HammerBlueprintCommand.GetBlueprints();
-      return ["c", "center", "d", "data", "p", "profile", "s", "snap"];
-    }, new() {
+    Dictionary<string, System.Func<int, List<string>>> namedFetchers = new() {
       { "c", index => ParameterInfo.ObjectIds },
       { "center", index => ParameterInfo.ObjectIds },
       { "d", index => ["true", "false"] },
@@ -215,7 +211,14 @@ public class HammerSaveCommand : TextReceiver
       { "profile", index => ["true", "false"] },
       { "s", index => ParameterInfo.ObjectIds },
       { "snap", index => ParameterInfo.ObjectIds },
-    });
+    };
+    List<string> named = [.. namedFetchers.Keys];
+    named.Sort();
+    AutoComplete.Register("hammer_save", index =>
+    {
+      if (index == 0) return HammerBlueprintCommand.GetBlueprints();
+      return named;
+    }, namedFetchers);
     Helper.Command("hammer_save", "[file name] [center=piece] [snap=piece] [data=true/false] [profile=true/false] - Saves the selection to a blueprint.", (args) =>
     {
       Args = args;

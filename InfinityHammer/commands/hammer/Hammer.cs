@@ -51,16 +51,6 @@ public class HammerSelect
   }
   public HammerSelect()
   {
-    List<string> named = [
-      "freeze", "pick", "scale", "level", "stars", "connect", "health", "type", "include", "ignore", "id", "data", "terrain", "paint", "smooth",
-    ];
-    if (InfinityHammer.StructureTweaks)
-    {
-      List<string> namedStructure = [
-        "growth", "wear", "show", "collision", "interact", "fall", "restrict"
-      ];
-      named.AddRange(namedStructure);
-    }
     List<string> Wears = [
       "default",
       "broken",
@@ -82,36 +72,47 @@ public class HammerSelect
     List<string> False = [
       "false",
     ];
-    named.Sort();
-    AutoComplete.Register("hammer", (index, subIndex) =>
-    {
-      if (index == 0) return ParameterInfo.ObjectIds;
-      return named;
-    }, new() {
+    Dictionary<string, Func<int, List<string>>> namedFetchers = new() {
       { "scale", index => ParameterInfo.Scale("scale", "Size of the object (if the object can be scaled).", index) },
-      { "level", index => ParameterInfo.Create("Level.") },
-      { "stars", index => ParameterInfo.Create("Stars.") },
-      { "text", index => ParameterInfo.Create("Text.") },
-      { "health", index => ParameterInfo.Create("Health.") },
-      { "freeze", index => ParameterInfo.Create("Freezes in the place.") },
-      { "pick", index => ParameterInfo.Create("Picks up the selection.") },
-      { "connect", index => ParameterInfo.Create("Selects whole building.") },
-      { "wear", index => Wears },
-      { "fall", index => Falls },
-      { "growth", index => Growths },
-      { "show", index => False },
-      { "collision", index => False },
-      { "interact", index => False },
-      { "restrict", index => False },
+      { "level", index => ParameterInfo.Create("level", "number", "Creature level (stars + 1).") },
+      { "stars", index => ParameterInfo.Create("stars", "number", "Creature stars (level - 1).") },
+      { "text", index => ParameterInfo.Create("text", "string", "Sign text (_ for spaces).") },
+      { "health", index => ParameterInfo.Create("health", "number", "Overrides the health.") },
+      { "freeze", index => ParameterInfo.Create("freeze", "key", "Freezes in the place if the key is down. Use without = to enable.") },
+      { "pick", index => ParameterInfo.Create("pick", "key", "Picks up the selection if the key is down. Use without = to enable.") },
+      { "connect", index => ParameterInfo.Create("connect", "key", "Selects whole building if the key is down. Use without = to enable.") },
+      { "angle", index => ParameterInfo.Create("angle", "degrees", "Direction of the rectangle when used with <color=yellow>rect</color>.") },
+      { "circle", index => ParameterInfo.CreateWithMinMax("circle", "number", "Radius of the selected area.") },
+      { "from", index => ParameterInfo.XZY("from", "Overrides the player position when doing an area selection", index) },
+      { "height", index => ParameterInfo.Create("height", "number", "Height of the selected area from the center position (down if negative).") },
+      { "rect", index => index == 0 ? ParameterInfo.Create("rect=<color=yellow>size</color> or rect=<color=yellow>width</color>,depth", "Size of the selected area.")
+        : index == 1 ? ParameterInfo.Create("rect=width,<color=yellow>depth</color>", "Size of the selected area.") : ParameterInfo.None },
       { "include", index => ParameterInfo.ObjectIds },
       { "ignore", index => ParameterInfo.ObjectIds },
       { "id", index => ParameterInfo.ObjectIds },
       { "type", index => ParameterInfo.Components },
       { "data", index => DataLoading.DataKeys },
-      { "terrain", index => ParameterInfo.Create("Terrain radius offset for including terrain height and paint in selection.") },
-      { "paint", index => ParameterInfo.Create("Paint radius offset for including terrain paint in selection.") },
+      { "terrain", index => ParameterInfo.Create("terrain", "meters", "Includes terrain height with an extra radius. Use without = to use only the configured offset.") },
+      { "paint", index => ParameterInfo.Create("paint", "meters", "Includes terrain paint with an extra radius. Use without = to use only the configured offset.") },
       { "smooth", index => ParameterInfo.Create("Terrain smooth (0.0-1.0) for height or height,paint.") },
-    });
+    };
+    if (InfinityHammer.StructureTweaks)
+    {
+      namedFetchers["wear"] = index => Wears;
+      namedFetchers["fall"] = index => Falls;
+      namedFetchers["growth"] = index => Growths;
+      namedFetchers["show"] = index => False;
+      namedFetchers["collision"] = index => False;
+      namedFetchers["interact"] = index => False;
+      namedFetchers["restrict"] = index => False;
+    }
+    List<string> named = [.. namedFetchers.Keys, "connect=", "freeze=", "paint=", "pick=", "terrain="];
+    named.Sort();
+    AutoComplete.Register("hammer", (index, subIndex) =>
+    {
+      if (index == 0) return ParameterInfo.ObjectIds;
+      return named;
+    }, namedFetchers);
     Helper.Command("hammer", "[object id] - Selects the object to be placed (the hovered object by default).", (args) =>
     {
       HammerParameters pars = new(args);
