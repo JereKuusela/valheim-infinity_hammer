@@ -1,7 +1,15 @@
 - v1.98
   - Adds `tool_vegetation` alias for the new `spawn_vegetation` command.
+  - Adds `hammer_move_mode` command to choose which directions the placement moves. Thanks Zeall!
+  - Adds a status effect icon when the placement is frozen. Thanks Zeall!
+  - Adds new setting to organize build menu categories. Thanks Zeall!
+  - Adds field `rowBreak` to tools to force a new row in the build menu. Thanks Zeall!
+  - Changes area selection to use the hovered object as center. Thanks Zeall!
+  - Changes tools that follow another piece in build menu to stay visible even when the target piece is not visible. Thanks Zeall!
   - Fixes hammer terrain and hammer paint not working as the first parameter. Thanks Zeall!
   - Fixes missing parameters in the hammer and hammer_mark autocomplete. Thanks Zeall!
+  - Fixes `hammer_repair` command selecting something else than the repair. Thanks Zeall!
+  - Fixes clicking on repair tool sometimes selecting something else. Thanks Zeall!
 
 - v1.97
   - Adds placement info to the crosshair while building. Thanks Zeall!
