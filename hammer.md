@@ -303,6 +303,7 @@ On servers, above features are disabled without cheat access (except visual chan
 Visual settings work even without cheat access. These all are disabled by default.
 
 - No effects: Hides visual effects of building, repairing and destroying.
+- No freeze icon: Hides the status effect icon of the frozen placement.
 - No health indicator: Hides the piece health bar.
 - No move direction arrow: Hides the arrow that shows the move direction when it changes.
 - No placement info: Hides the placement info next to the crosshair.
