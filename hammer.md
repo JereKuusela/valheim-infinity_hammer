@@ -16,6 +16,8 @@ Selecting the hovered object can be quickly done by pressing NumPad5.
 
 Holding alt key will select the entire building. Holding ctrl key picks up the objects instead (copy + delete).
 
+Hover an object to use it as the center when selecting multiple objects. Otherwise a low object near the middle is used.
+
 The hammer build menu also contains Pipette and Area select tools.
 
 The `hammer` command has following extra parameters which allow modifying the selected objects:

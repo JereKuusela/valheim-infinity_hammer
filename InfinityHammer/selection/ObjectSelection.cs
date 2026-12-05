@@ -131,6 +131,7 @@ public partial class ObjectSelection : BaseSelection
     }
     SelectedPrefab.transform.position = Vector3.zero;
     Snapping.GenerateSnapPoints(SelectedPrefab);
+    PlaceAtCenter = true;
     CountObjects();
     PlaceRotation.Set(SelectedPrefab);
     Scaling.Set(SelectedPrefab);
@@ -375,13 +376,14 @@ public partial class ObjectSelection : BaseSelection
       SetGrowth(plant, growth);
     }
   }
+  private readonly bool PlaceAtCenter;
   private void CountObjects()
   {
     if (Objects.Count < 2) return;
     SelectedPrefab.name = $"Multiple ({Snapping.CountActiveChildren(SelectedPrefab)})";
     var piece = SelectedPrefab.GetComponent<Piece>();
     if (!piece) piece = SelectedPrefab.AddComponent<Piece>();
-    piece.m_clipEverything = Snapping.CountSnapPoints(SelectedPrefab) == 0;
+    piece.m_clipEverything = PlaceAtCenter || Snapping.CountSnapPoints(SelectedPrefab) == 0;
     piece.m_name = SelectedPrefab.name;
     Dictionary<int, int> counts = Objects.GroupBy(obj => obj.Prefab).ToDictionary(kvp => kvp.Key, kvp => kvp.Count());
     SelectionBaseDescription = BuildObjectCountDescription(counts);
