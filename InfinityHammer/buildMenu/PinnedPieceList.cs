@@ -122,7 +122,11 @@ internal sealed class PinnedPieceList(IPieceList original, bool reorder) : IPiec
     foreach (var (_, piece) in pinned)
     {
       var slot = piece.tool!.GetSlot(pieces, previous);
-      if (slot < 0) continue;
+      if (slot < 0)
+      {
+        if (tag != -1 && Follows(piece.tool)) continue;
+        slot = System.Math.Min(previous + 1, pieces.Count);
+      }
       pieces.Insert(slot, piece);
       previous = slot;
     }
@@ -155,14 +159,15 @@ internal sealed class PinnedPieceList(IPieceList original, bool reorder) : IPiec
       if (piece is not BuildMenuTool { tool: { } tool } || pieces.Contains(piece)) continue;
       bool add;
       if (materials != null)
-        add = tool.Materials == null ? tool.FollowsPiece : material != null && tool.Materials.Contains(material);
+        add = Follows(tool) || material != null && tool.Materials?.Contains(material) == true;
       else if (extra != null)
         add = tool.Categories?.Contains(extra) == true;
       else
-        add = tool.Usage == 0 && tool.Categories == null && tool.FollowsPiece;
+        add = Follows(tool);
       if (add) pieces.Add(piece);
     }
   }
+  private bool Follows(Tool tool) => tool.FollowsPiece && (materials != null ? tool.Materials == null : tool.Usage == 0 && tool.Categories == null);
 }
 
 [HarmonyPatch(typeof(BuildUi), nameof(BuildUi.PlaceSeparator))]
@@ -204,23 +209,11 @@ internal static class SearchToolVisibility
     var changed = false;
     foreach (var button in __instance.m_pieceButtons)
     {
-      if (!button || button.Piece is not BuildMenuTool { tool: { } tool }) continue;
-      var visible = button.gameObject.activeSelf;
-      if (pipettes.Contains(tool) && table.m_availablePieces.Contains(button.Piece)) visible = true;
-      if (tool.FollowsPiece && !IsTargetVisible(__instance, tool)) visible = false;
-      if (visible == button.gameObject.activeSelf) continue;
-      button.gameObject.SetActive(visible);
+      if (!button || button.gameObject.activeSelf || button.Piece is not BuildMenuTool { tool: { } tool }) continue;
+      if (!pipettes.Contains(tool) || !table.m_availablePieces.Contains(button.Piece)) continue;
+      button.gameObject.SetActive(true);
       changed = true;
     }
     if (changed) __instance.ConfigureButtonNavigation();
-  }
-  private static bool IsTargetVisible(BuildUi ui, Tool tool)
-  {
-    foreach (var button in ui.m_pieceButtons)
-    {
-      if (button && button.Piece && Tool.IsNamed(button.Piece, tool.TargetPiece))
-        return button.gameObject.activeSelf;
-    }
-    return false;
   }
 }
