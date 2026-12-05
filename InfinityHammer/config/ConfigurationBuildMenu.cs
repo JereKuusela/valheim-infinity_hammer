@@ -9,6 +9,8 @@ public partial class Configuration
 #nullable disable
   public static ConfigEntry<string> configBlueprintSorting;
   public static string BlueprintSorting => configBlueprintSorting.Value;
+  public static ConfigEntry<string> configPrioritizedCategories;
+  public static string[] PrioritizedCategories = [];
   public static ConfigEntry<KeyboardShortcut> configKeybindMenuTypes;
   public static ConfigEntry<KeyboardShortcut> configKeybindMenuBlueprints;
   public static ConfigEntry<KeyboardShortcut> configKeybindMenuObjects;
@@ -33,6 +35,9 @@ public partial class Configuration
   {
     var section = "7. Build Menu";
     configBlueprintSorting = wrapper.Bind(section, "Blueprint sorting", BlueprintSortingMode.Folder, new ConfigDescription("How blueprints are sorted in the menu.", new AcceptableValueList<string>(BlueprintSortingMode.Category, BlueprintSortingMode.Folder, BlueprintSortingMode.CategoryAndFolder, BlueprintSortingMode.OnlyName)));
+    configPrioritizedCategories = wrapper.Bind(section, "Prioritized categories", "", "Categories separated by , that are shown first in the build menu. Use all to set the position of the show all button.");
+    configPrioritizedCategories.SettingChanged += (s, e) => PrioritizedCategories = ParseArray(configPrioritizedCategories.Value);
+    PrioritizedCategories = ParseArray(configPrioritizedCategories.Value);
     configKeybindMenu = wrapper.BindCommand("hammer_menu", section, "Menu", new KeyboardShortcut(KeyCode.None), "Opens the custom menu.");
     configKeybindMenuBinds = wrapper.BindCommand("hammer_menu binds", section, "Menu: Binds", new KeyboardShortcut(KeyCode.None), "Opens the binds menu.");
     configKeybindMenuBlueprints = wrapper.BindCommand("hammer_menu blueprints", section, "Menu: Blueprints", new KeyboardShortcut(KeyCode.None), "Opens the blueprints menu.");
