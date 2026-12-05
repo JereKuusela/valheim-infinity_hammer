@@ -134,6 +134,12 @@ Following commands exist for this:
 - `hammer_move_down [meters or number*auto]`: Moves the placement towards the down direction.
 - `hammer_move_forward [meters or number*auto]`: Moves the placement towards the forward direction.
 - `hammer_move_left [meters or number*auto]`: Moves the placement towards the left direction.
+- `hammer_move_mode [mode]`: Cycles or sets which directions the placement offset follows.
+  - Hybrid: The rotation of the placement ghost (default).
+  - World: The world directions (forward is north).
+  - Object: The rotation of the piece at the center of the selection. Same as Hybrid when placing a single object.
+  - Player: The direction of the camera (not the character) when the mode is set. Set it again to update the direction.
+    - Rounded to the closest rotation step from the rotation of the placement ghost. The step is 22.5 degrees or based on the snap divisions of Gizmo.
 - `hammer_move_right [meters or number*auto]`: Moves the placement towards right left direction.
 - `hammer_move_up [meters or number*auto]`: Moves the placement towards the up direction.
 - `hammer_offset [forward,up,right]`: Sets the placement ghost offset.
@@ -296,6 +302,7 @@ Visual settings work even without cheat access. These all are disabled by defaul
 
 - No effects: Hides visual effects of building, repairing and destroying.
 - No health indicator: Hides the piece health bar.
+- No move direction arrow: Hides the arrow that shows the move direction when it changes.
 - No placement info: Hides the placement info next to the crosshair.
 - No placement marker: Hides the yellow placement marker (also affects Gizmo mod).
 - No support indicator: Hides the color that shows support.

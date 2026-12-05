@@ -17,6 +17,8 @@ public partial class Configuration
   public static bool HideSupportColor => hideSupportColor.Value && Enabled;
   public static ConfigEntry<bool> hidePieceHealth;
   public static bool HidePieceHealth => hidePieceHealth.Value && Enabled;
+  public static ConfigEntry<bool> hideMoveArrow;
+  public static bool HideMoveArrow => hideMoveArrow.Value && Enabled;
   public static ConfigEntry<bool> hidePlacementInfo;
   public static bool HidePlacementInfo => hidePlacementInfo.Value && Enabled;
 #nullable enable
@@ -28,6 +30,7 @@ public partial class Configuration
     hidePlacementMarker = wrapper.Bind(section, "No placement marker", false, "Hides the yellow placement marker (also affects Gizmo mod).");
     hideSupportColor = wrapper.Bind(section, "No support indicator", false, "Hides the color that shows support.");
     hidePieceHealth = wrapper.Bind(section, "No health indicator", false, "Hides the piece health bar.");
+    hideMoveArrow = wrapper.Bind(section, "No move direction arrow", false, "Hides the arrow that shows the move direction when it changes.");
     hidePlacementInfo = wrapper.Bind(section, "No placement info", false, "Hides the placement info next to the crosshair.");
   }
 }

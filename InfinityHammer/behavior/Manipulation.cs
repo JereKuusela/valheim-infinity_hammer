@@ -125,10 +125,55 @@ public static class Grid
     PreciseCenter = center;
   }
 }
+public enum MoveMode
+{
+  Hybrid,
+  World,
+  Object,
+  Player
+}
 public static class Position
 {
   public static Vector3? Override = null;
   public static Vector3 Offset = Vector3.zero;
+  public static MoveMode Mode = MoveMode.Hybrid;
+  public static float PlayerYaw = 0f;
+  public static Quaternion Frame(Quaternion rotation)
+  {
+    if (Mode == MoveMode.World || Selection.Get().TerrainGrid) return Quaternion.identity;
+    if (Mode == MoveMode.Player) return Quaternion.Euler(0f, PlayerYaw, 0f);
+    var center = Mode == MoveMode.Object ? CenterPiece : null;
+    return center ? rotation * center!.localRotation : rotation;
+  }
+  private static GameObject? CenterGhost;
+  private static Transform? Center;
+  public static Transform? CenterPiece
+  {
+    get
+    {
+      if (Selection.Get() is not ObjectSelection { UsesSelectionRoot: true }) return null;
+      var ghost = Helper.GetPlayer().m_placementGhost;
+      if (!ghost) return null;
+      if (ghost != CenterGhost)
+      {
+        CenterGhost = ghost;
+        Center = null;
+        foreach (var child in Snapping.GetChildren(ghost))
+        {
+          if (!Center || child.transform.localPosition.sqrMagnitude < Center!.localPosition.sqrMagnitude)
+            Center = child.transform;
+        }
+      }
+      return Center;
+    }
+  }
+  public static void SetMode(MoveMode mode, Quaternion rotation)
+  {
+    var world = Frame(rotation) * Offset;
+    Mode = mode;
+    if (mode == MoveMode.Player) PlayerYaw = PlaceRotation.Snap(Helper.GetPlayer().GetLookYaw().eulerAngles.y, rotation.eulerAngles.y);
+    Offset = Quaternion.Inverse(Frame(rotation)) * world;
+  }
   public static void ToggleFreeze()
   {
     if (Override.HasValue)
@@ -164,8 +209,7 @@ public static class Position
   {
     if (Override.HasValue)
       point = Override.Value;
-    if (Selection.Get().TerrainGrid)
-      rotation = Quaternion.identity;
+    rotation = Frame(rotation);
     point += rotation * Vector3.right * Offset.x;
     point += rotation * Vector3.up * Offset.y;
     point += rotation * Vector3.forward * Offset.z;
@@ -175,8 +219,7 @@ public static class Position
   {
     if (Override.HasValue)
       point = Override.Value;
-    if (Selection.Get().TerrainGrid)
-      rotation = Quaternion.identity;
+    rotation = Frame(rotation);
     point -= rotation * Vector3.right * Offset.x;
     point -= rotation * Vector3.up * Offset.y;
     point -= rotation * Vector3.forward * Offset.z;

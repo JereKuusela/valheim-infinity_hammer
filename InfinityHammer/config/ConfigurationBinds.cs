@@ -1,4 +1,6 @@
+using System.Linq;
 using BepInEx.Configuration;
+using ServerDevcommands;
 using Service;
 using UnityEngine;
 namespace InfinityHammer;
@@ -32,6 +34,7 @@ public partial class Configuration
   public static ConfigEntry<KeyboardShortcut> pickAll;
   public static ConfigEntry<KeyboardShortcut> pickAllFrozen;
   public static ConfigEntry<KeyboardShortcut> resetOffset;
+  public static ConfigEntry<KeyboardShortcut> moveMode;
   public static ConfigEntry<KeyboardShortcut> undo;
   public static ConfigEntry<KeyboardShortcut> redo;
   public static ConfigEntry<KeyboardShortcut> grid;
@@ -40,6 +43,15 @@ public partial class Configuration
   public static ConfigEntry<string> moveAmountLarge;
   public static ConfigEntry<string> gridPrecision;
 #nullable enable
+  private static bool WarnedMoveMode = false;
+  private static bool SetsPlayerMode()
+  {
+    var keys = ConfigWrapper.GetKeys(moveMode.Value).ToLower().Split(',');
+    if (!keys.Contains(ModifierKey1().ToLower())) return HammerHelper.IsDown("<mod1>");
+    if (!WarnedMoveMode) Log.Warning($"Remove {ModifierKey1()} from \"Cycle move direction\". Holding it (Command modifier 1) with the key already sets Player directly.");
+    WarnedMoveMode = true;
+    return false;
+  }
   private static void InitBinds(ConfigWrapper wrapper)
   {
     var section = "3. Binds";
@@ -65,6 +77,7 @@ public partial class Configuration
     moveBackwardLarge = wrapper.BindCommand(() => $"hammer_move_backward {moveAmountLarge.Value}", section, "Move backward (large)", new KeyboardShortcut(KeyCode.DownArrow, KeyCode.LeftAlt), "Precise placement.", "build, command");
     freeze = wrapper.BindCommand("hammer_freeze", section, "Freeze selection", new KeyboardShortcut(KeyCode.Keypad0), "Freezes placement position for precise placement.", "build, command");
     resetOffset = wrapper.BindCommand("hammer_offset", section, "Reset offset", new KeyboardShortcut(KeyCode.None), "Resets the offset.", "build, command");
+    moveMode = wrapper.BindCommand(() => SetsPlayerMode() ? "hammer_move_mode player" : "hammer_move_mode", section, "Cycle move direction", new KeyboardShortcut(KeyCode.None), "Cycles which directions the move binds follow: Hybrid (ghost rotation), World (north), Object (rotation of the center piece) or Player (camera direction). Hold Command modifier 1 to set Player directly (unless it is part of this key).", "build, command");
     select = wrapper.BindCommand("hammer", section, "Select", new KeyboardShortcut(KeyCode.Keypad5), "Select the hovered object.");
     selectFrozen = wrapper.BindCommand("hammer freeze", section, "Select frozen", new KeyboardShortcut(KeyCode.Keypad5, KeyCode.LeftControl), "Select the hovered object.");
     pick = wrapper.BindCommand("hammer pick", section, "Pick", new KeyboardShortcut(KeyCode.Keypad5, KeyCode.LeftAlt), "Pick the hovered object.");

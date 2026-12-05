@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using BepInEx.Configuration;
 using HarmonyLib;
 using ServerDevcommands;
 using UnityEngine;
@@ -47,6 +48,17 @@ public static class PlaceRotation
     var ghost = HammerHelper.GetPlacementGhost();
     if (!ghost) return;
     Set(ghost.transform.rotation * rotation);
+  }
+  public static float Snap(float yaw, float origin)
+  {
+    var step = SnapStep();
+    return Mathf.Repeat(origin + Mathf.Round(Mathf.DeltaAngle(origin, yaw) / step) * step, 360f);
+  }
+  private static float SnapStep()
+  {
+    if (Comfy == null) return 22.5f;
+    var divisions = AccessTools.Property(Comfy.GetType("ComfyGizmo.PluginConfig"), "SnapDivisions")?.GetValue(null) as ConfigEntry<int>;
+    return divisions == null ? 22.5f : 180f / divisions.Value;
   }
   private static Type ComfyType() => Comfy!.GetType("ComfyGizmo.RotationManager");
   private static void ComfySet(Piece piece) => AccessTools.Method(ComfyType(), "MatchPieceRotation").Invoke(null, [piece]);
