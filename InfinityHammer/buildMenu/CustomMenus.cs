@@ -268,6 +268,7 @@ public static class CustomMenu
     // Custom pages may leave the table without any tab.
     if (pt.m_availablePiecesByCategory.Count == 0 && Hammer.IsInfinityHammer(pt)) pt.m_availablePiecesByCategory.Add([]);
     List<Tool> tools = ToolManager.Get(equipment);
+    SetAdvancedMenu(pt, tools);
     // Infinity Hammer pages have their own tabs, so tools go to the first one.
     var customPages = Hammer.IsInfinityHammer(pt);
     var defaultTab = pt.m_categories.Count > 0 ? (int)pt.m_categories[0] : 0;
@@ -298,6 +299,17 @@ public static class CustomMenu
       pt.m_availablePieces.Add(piece);
       pt.m_enabledPieces.Add(piece);
     }
+  }
+
+  private static readonly Dictionary<PieceTable, bool> OriginalHideAdvanced = [];
+  // Simple menus (like the hoe) have no tags, so they are enabled when a tool needs them.
+  private static void SetAdvancedMenu(PieceTable pt, List<Tool> tools)
+  {
+    if (Hammer.IsInfinityHammer(pt)) return;
+    if (!OriginalHideAdvanced.TryGetValue(pt, out var hide))
+      OriginalHideAdvanced[pt] = hide = pt.m_hideAdvancedMenu;
+    var needsTags = tools.Any(tool => tool.Usage != 0 || tool.Categories != null || tool.Materials != null);
+    pt.m_hideAdvancedMenu = hide && !needsTags;
   }
 
   private static bool IsToolCommandAllowed(Tool tool)

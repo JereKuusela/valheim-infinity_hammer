@@ -17,7 +17,7 @@ public class InfinityHammer : BaseUnityPlugin
 {
   public const string GUID = "infinity_hammer";
   public const string NAME = "Infinity Hammer";
-  public const string VERSION = "1.98";
+  public const string VERSION = "1.98.1";
   public static bool StructureTweaks = false;
 #nullable disable
   public static ConfigWrapper Wrapper;
@@ -105,6 +105,7 @@ public class InfinityHammer : BaseUnityPlugin
   public void LateUpdate()
   {
     Player_ManualUpdate.Update();
+    ToolManager.Flush();
   }
 
   private void UpdateBuildMenu()

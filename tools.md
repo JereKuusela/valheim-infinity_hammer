@@ -65,6 +65,27 @@ Following fields are available:
   - If not set, the tool is added after the previous tool.
 - rowBreak: Starts a new row in the build menu (`before`, `after` or `both`).
   - This has no effect in the search or in the favorites.
+- id: Reference to a tool registered in the code (the default tools or tools from other mods).
+  - Only `name`, `enabled`, `index`, `tabIndex`, `rowBreak`, `categories` and `materials` are read from the entry. Everything else comes from the code and updates automatically.
+  - Missing referenced tools are automatically added. Mods other than this one use `infinity_tools_<mod id>.yaml`.
+  - The entry can be moved under another equipment (for example from `hammer` to `hoe`).
+  - To customize a tool fully, remove the `id` (use `tool_export` to get the full data). The tool then no longer updates and isn't added again if a tool with the same name exists.
+  - Referenced tools that are not registered (for example the mod is not installed) are ignored.
+- enabled: If false, the tool is not shown. Use this to disable a referenced tool.
+
+## API for mods
+
+`InfinityHammer.ToolApi` allows other mods to register tools. Registering the same `id` again updates the tool (for example when a config changes). `UnregisterTool` and `UnregisterTools` remove tools.
+
+```csharp
+ToolApi.RegisterTool("my_mod", "my_mod.flatten", "hoe", "name: Flatten\ncommand: terrain level <area>\nicon: mud_road");
+```
+
+The equipment is only used when the tool is first added to the yaml file. After that the user decides by moving the entry.
+
+With reflection: `Type.GetType("InfinityHammer.ToolApi, InfinityHammer")` and the string overload `RegisterTool(string modId, string id, string equipment, string yaml)`.
+
+Setting `Write full tool data` writes the full data of referenced tools to the yaml files. This is only for reading, changes to these values are ignored.
 
 ## Command parameters
 

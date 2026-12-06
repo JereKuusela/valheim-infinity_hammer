@@ -13,12 +13,18 @@ namespace InfinityHammer;
 
 public class ToolData
 {
+  // References a tool registered in code. Only name, enabled, position, categories and materials are read from the entry.
+  [DefaultValue("")]
+  public string id = "";
+  [DefaultValue(true)]
+  public bool enabled = true;
   [DefaultValue("")]
   public string name = "";
   [DefaultValue("")]
   public string description = "";
   [DefaultValue("")]
   public string icon = "";
+  [DefaultValue("")]
   public string command = "";
   public CommandData[]? commands;
   [DefaultValue("")]
@@ -56,7 +62,8 @@ public class ToolData
   [DefaultValue("")]
   public string rowBreak = "";
   // Non-public so YamlDotNet's default field serialization skips it.
-  internal bool IsDefaultData = false;
+  internal string SourceFile = "";
+  internal ToolData Clone() => (ToolData)MemberwiseClone();
 }
 
 public class CommandData
@@ -293,6 +300,7 @@ public class InitialData
   {
     return @"hammer:
 - name: Pipette
+  id: infinity_hammer.pipette
   description: |-
     Press <mod1> to pick up.
     Press <mod2> to freeze.
@@ -300,6 +308,7 @@ public class InitialData
   command: hammer pick=<mod1> freeze=<mod2>
   index: 1
 - name: Building pipette
+  id: infinity_hammer.building_pipette
   description: |-
     Select entire buildings.
     Press <mod1> to pick up.
@@ -307,6 +316,7 @@ public class InitialData
   icon: hammer
   command: hammer connect pick=<mod1> freeze=<mod2>
 - name: Area pipette
+  id: infinity_hammer.area_pipette
   description: |-
     Select multiple objects.
     Press <mod1> to pick up.
@@ -317,6 +327,7 @@ public class InitialData
   highlight: true
 hoe:
 - name: Level
+  id: infinity_hammer.level
   description: |-
     Flattens terrain.
     Hold <mod1> to smooth.
@@ -328,6 +339,7 @@ hoe:
   terrainGrid: -<mod2>
   playerHeight: <alt>
 - name: Raise
+  id: infinity_hammer.raise
   description: |-
     Raises terrain.
     Hold <mod1> to smooth.
@@ -338,6 +350,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Pave
+  id: infinity_hammer.pave
   description: |-
     Paves terrain.
     Hold <mod1> for single use.
@@ -348,6 +361,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Grass
+  id: infinity_hammer.grass
   description: |-
     Grass.
     Hold <mod1> for single use.
@@ -358,6 +372,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Dirt
+  id: infinity_hammer.dirt
   description: |-
     Dirt.
     Hold <mod1> for single use.
@@ -368,6 +383,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Cultivate
+  id: infinity_hammer.cultivate
   description: |-
     Cultivates terrain.
     Hold <mod1> for single use.
@@ -378,6 +394,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: DarkGrass
+  id: infinity_hammer.dark_grass
   description: |-
     Dark Grass.
     Hold <mod1> for single use.
@@ -388,6 +405,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: PatchyGrass
+  id: infinity_hammer.patchy_grass
   description: |-
     Patchy Grass.
     Hold <mod1> for single use.
@@ -398,6 +416,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: MossyPaving
+  id: infinity_hammer.mossy_paving
   description: |-
     Paving with moss.
     Hold <mod1> for single use.
@@ -408,6 +427,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: DarkPaving
+  id: infinity_hammer.dark_paving
   description: |-
     Dark Paving.
     Hold <mod1> for single use.
@@ -418,6 +438,7 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Reset
+  id: infinity_hammer.reset
   description: |-
     Resets terrain.
     Hold <mod1> for single use.
@@ -428,12 +449,14 @@ hoe:
   terrainGrid: -<mod2>
   snapGround : true
 - name: Slope
+  id: infinity_hammer.slope
   description: Slope between you and aim point.
   icon: wood_wall_roof_45
   command: terrain slope <to>
   targetEdge: true
   initialShape: rectangle
 - name: Remove
+  id: infinity_hammer.remove
   description: |-
     Removes objects.
     Hold <mod1> to also reset the terrain.
@@ -444,6 +467,7 @@ hoe:
     keys: <mod1>
   highlight: true
 - name: Tame
+  id: infinity_hammer.tame
   description: |-
     Tames creatures.
     Hold <mod1> to untame

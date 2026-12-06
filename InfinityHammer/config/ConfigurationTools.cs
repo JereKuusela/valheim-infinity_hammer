@@ -32,6 +32,8 @@ public partial class Configuration
 
   public static ConfigEntry<string> configToolIncludedIds;
   public static ConfigEntry<string> configToolIgnoredIds;
+  public static ConfigEntry<bool> configWriteFullToolData;
+  public static bool WriteFullToolData => configWriteFullToolData != null && configWriteFullToolData.Value;
 
 #nullable enable
 
@@ -57,6 +59,8 @@ public partial class Configuration
     configShapeFrame = wrapper.Bind(section, "Shape frame", false, "Enables frame shape for commands.");
     configToolIncludedIds = wrapper.Bind(section, "Tool included ids", "", "Object ids when using <include> in tools.");
     configToolIgnoredIds = wrapper.Bind(section, "Tool ignored ids", "", "Object ids when using <ignore> in tools.");
+    configWriteFullToolData = wrapper.Bind(section, "Write full tool data", false, "Writes the full data of referenced tools to the yaml files. Only for reading, changes to these values are ignored.");
+    configWriteFullToolData.SettingChanged += (s, e) => ToolManager.RequestSync();
 
     commandHeightAmount = wrapper.Bind(section, "Command height amount", "0.1", "Meters to move.");
 

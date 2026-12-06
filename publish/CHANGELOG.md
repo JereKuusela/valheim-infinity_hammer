@@ -1,3 +1,9 @@
+- v1.99
+  - Adds field `id` to tools to reference tools from the code. Referenced tools update automatically and missing ones are added. Existing default tools are migrated.
+  - Adds field `enabled` to tools.
+  - Adds `ToolApi` for other mods to register tools.
+  - Adds setting `Write full tool data` to write the data of referenced tools to the yaml files.
+
 - v1.98
   - Adds `tool_vegetation` alias for the new `spawn_vegetation` command.
   - Adds `hammer_move_mode` command to choose which directions the placement moves. Thanks Zeall!
