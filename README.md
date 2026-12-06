@@ -4,6 +4,8 @@ Bend the rules of building! Copy any object, make structures indestructible, rem
 
 Install on the admin client (modding [guide](https://youtu.be/L9ljm2eKLrk)).
 
+Install also on the server to provide [tools](tools.md#server-tools) to the clients (optional).
+
 Install [Server Devcommands](https://valheim.thunderstore.io/package/JereKuusela/Server_devcommands/).
 
 Install [World Edit Commands](https://valheim.thunderstore.io/package/JereKuusela/World_Edit_Commands/).

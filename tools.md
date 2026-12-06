@@ -65,13 +65,27 @@ Following fields are available:
   - If not set, the tool is added after the previous tool.
 - rowBreak: Starts a new row in the build menu (`before`, `after` or `both`).
   - This has no effect in the search or in the favorites.
-- id: Reference to a tool registered in the code (the default tools or tools from other mods).
-  - Only `name`, `enabled`, `index`, `tabIndex`, `rowBreak`, `categories` and `materials` are read from the entry. Everything else comes from the code and updates automatically.
-  - Missing referenced tools are automatically added. Mods other than this one use `infinity_tools_<mod id>.yaml`.
+- id: Reference to a tool registered in the code (the default tools or tools from other mods) or provided by the server.
+  - Only `name`, `enabled`, `index`, `tabIndex`, `rowBreak`, `categories` and `materials` are read from the entry. Everything else comes from the source and updates automatically.
+  - Missing referenced mod tools are automatically added. Mods other than this one use `infinity_tools_<mod id>.yaml`.
   - The entry can be moved under another equipment (for example from `hammer` to `hoe`).
   - To customize a tool fully, remove the `id` (use `tool_export` to get the full data). The tool then no longer updates and isn't added again if a tool with the same name exists.
   - Referenced tools that are not registered (for example the mod is not installed) are ignored.
+  - An entry with both `id` and `command` (or `commands`) defines the tool. On the server, these are provided to the clients.
 - enabled: If false, the tool is not shown. Use this to disable a referenced tool.
+
+## Server tools
+
+When installed on the server, tools with both `id` and `command` in the server's yaml files are provided to the clients.
+
+- Server tools override mod tools with the same `id`.
+- Server tools are not added automatically. Use `tool_enable <id>` or `hammer_menu sources` to add them.
+- `tool_disable <id>` removes a server tool from the yaml file. Mod tools are disabled with `enabled: false` instead, since they would be added again.
+- `tool_sources [filter]` lists the tools from mods and the server.
+- Enabled server tools are stored in `infinity_tool_sources_server.yaml` so that they work offline too. The `hash` field is used to detect server changes.
+- Tools are only shown if the commands are allowed by the Server Devcommands permissions.
+
+The file `infinity_tool_sources.yaml` contains the full data of the default and mod tools. This is only for reading, changes are ignored. Both files have the same layout as the tool files, so tools can be copied as is.
 
 ## API for mods
 
@@ -84,8 +98,6 @@ ToolApi.RegisterTool("my_mod", "my_mod.flatten", "hoe", "name: Flatten\ncommand:
 The equipment is only used when the tool is first added to the yaml file. After that the user decides by moving the entry.
 
 With reflection: `Type.GetType("InfinityHammer.ToolApi, InfinityHammer")` and the string overload `RegisterTool(string modId, string id, string equipment, string yaml)`.
-
-Setting `Write full tool data` writes the full data of referenced tools to the yaml files. This is only for reading, changes to these values are ignored.
 
 ## Command parameters
 

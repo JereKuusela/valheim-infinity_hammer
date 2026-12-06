@@ -17,7 +17,7 @@ public class InfinityHammer : BaseUnityPlugin
 {
   public const string GUID = "infinity_hammer";
   public const string NAME = "Infinity Hammer";
-  public const string VERSION = "1.98.1";
+  public const string VERSION = "1.98.2";
   public static bool StructureTweaks = false;
 #nullable disable
   public static ConfigWrapper Wrapper;
@@ -148,6 +148,7 @@ public class Initialize
     new ToolCommand();
     new ToolImportCommand();
     new ToolExportCommand();
+    new ToolSourcesCommand();
     new ToolCmdCommand();
     new HammerRoomCommand();
     new HammerMark();

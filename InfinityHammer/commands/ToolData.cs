@@ -61,6 +61,9 @@ public class ToolData
   public string index = "";
   [DefaultValue("")]
   public string rowBreak = "";
+  // Version of a server tool, used to skip unchanged tools when syncing.
+  [DefaultValue(0)]
+  public int hash;
   // Non-public so YamlDotNet's default field serialization skips it.
   internal string SourceFile = "";
   internal ToolData Clone() => (ToolData)MemberwiseClone();

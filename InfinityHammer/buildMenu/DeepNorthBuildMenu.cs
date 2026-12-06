@@ -76,7 +76,8 @@ public static class DeepNorthBuildMenu
     if (!ZInput.IsTouchActive() || ZInput.HasDoubleTapped())
     {
       player.PlayButtonSound();
-      Hud.CloseBuildUi();
+      // Sources menu toggles several tools in a row.
+      if (HammerMenuCommand.CurrentMode != MenuMode.Sources) Hud.CloseBuildUi();
     }
     return false;
   }

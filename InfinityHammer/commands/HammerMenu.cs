@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using HarmonyLib;
 using ServerDevcommands;
 
 namespace InfinityHammer;
@@ -14,6 +13,7 @@ public enum MenuMode
   Objects,
   Rooms,
   Sounds,
+  Sources,
   Tools,
   Types,
   Visuals,
@@ -37,7 +37,7 @@ public class HammerMenuCommand
   {
     AutoComplete.Register("hammer_menu", (int index, int subIndex) =>
     {
-      if (index == 0) return ["close", "binds", "blueprints", "builds", "objects", "locations", "rooms", "sounds", "visuals", "tools", "types"];
+      if (index == 0) return ["close", "binds", "blueprints", "builds", "objects", "locations", "rooms", "sounds", "sources", "visuals", "tools", "types"];
       if (index == 1) return ParameterInfo.Create("Filter text (optional)");
       return ParameterInfo.None;
     });
@@ -82,6 +82,7 @@ public class HammerMenuCommand
     }
     NavigationStack.Clear();
     NavigationStack.Add(new MenuNavigation(menuMode, filter));
+    if (menuMode == MenuMode.Sources) ToolSync.RequestCatalog(null);
     Hammer.OpenBuildMenu();
   }
 }

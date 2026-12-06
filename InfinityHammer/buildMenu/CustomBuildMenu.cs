@@ -51,6 +51,9 @@ public static class CustomBuildMenu
       case MenuMode.Tools:
         categories = CustomMenu.GenerateTools();
         break;
+      case MenuMode.Sources:
+        categories = CustomMenu.GenerateSources();
+        break;
       case MenuMode.Builds:
         // Handled by replacing the entire piece table.
         if (HammerMenuCommand.CurrentFilter != "")

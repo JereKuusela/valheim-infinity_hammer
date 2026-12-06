@@ -19,6 +19,10 @@ public class ToolManager
   public static string Pattern = "infinity_tools*.yaml";
 
   public const string DefaultModId = "infinity_hammer";
+  public const string ServerOrigin = "server";
+  // Outside the tools folder because every file there is loaded as tools.
+  public static string SourcesFile = "infinity_tool_sources.yaml";
+  public static string ServerSourcesFile = "infinity_tool_sources_server.yaml";
 
   private class Registered(string modId, string equipment, ToolData data)
   {
@@ -33,6 +37,9 @@ public class ToolManager
     public ToolData Data = data;
   }
   private static readonly Dictionary<string, Registered> Registry = new(StringComparer.OrdinalIgnoreCase);
+  // Server definitions of enabled tools, cached in the sources file for offline use.
+  private static readonly Dictionary<string, Registered> ServerRegistry = new(StringComparer.OrdinalIgnoreCase);
+  private static readonly Dictionary<string, int> ServerHashes = new(StringComparer.OrdinalIgnoreCase);
   // Entries as written in the files (plus ones added in memory).
   private static readonly List<Entry> Raw = [];
   private static bool Initialized = false;
@@ -43,6 +50,7 @@ public class ToolManager
     CreateAlias();
     Yaml.ConsolidateDefaultFile(Paths.ConfigPath, Folder, DefaultFile);
     RegisterDefaults();
+    LoadSources();
     FromFiles();
     Initialized = true;
     SetupWatcher();
@@ -120,7 +128,7 @@ public class ToolManager
     {
       if (!data.TryGetValue(entry.Equipment, out var list))
         data[entry.Equipment] = list = [];
-      list.Add(Configuration.WriteFullToolData && IsReference(entry) ? Merge(entry.Data, Registry[entry.Data.id].Data, true) : entry.Data);
+      list.Add(entry.Data);
     }
     var yaml = Yaml.Serializer().Serialize(data);
     if (File.Exists(path) && File.ReadAllText(path) == yaml) return;
@@ -128,21 +136,23 @@ public class ToolManager
     File.WriteAllText(path, yaml);
   }
 
-  private static bool IsReference(Entry entry) => !string.IsNullOrEmpty(entry.Data.id) && Registry.ContainsKey(entry.Data.id);
+  // Entry with both id and command defines the tool itself. On the server, these are sent to the clients.
+  internal static bool IsDefinition(ToolData data) => !string.IsNullOrEmpty(data.id) && (!string.IsNullOrEmpty(data.command) || data.commands != null);
+  private static bool IsReference(ToolData data) => !string.IsNullOrEmpty(data.id) && !IsDefinition(data);
+  private static Registered? GetSource(string id) => ServerRegistry.TryGetValue(id, out var server) ? server : Registry.TryGetValue(id, out var reg) ? reg : null;
 
-  // Only these fields are user controlled on a reference, the rest comes from the code.
-  // Keeping the user's position values when writing prevents a stale copy of the source values.
-  private static ToolData Merge(ToolData user, ToolData source, bool keepUserPosition = false)
+  // Only these fields are user controlled on a reference, the rest comes from the source.
+  private static ToolData Merge(ToolData user, ToolData source)
   {
     var data = source.Clone();
     data.id = user.id;
     data.enabled = user.enabled;
     if (!string.IsNullOrEmpty(user.name)) data.name = user.name;
-    if (keepUserPosition || !string.IsNullOrEmpty(user.index)) data.index = user.index ?? "";
-    if (keepUserPosition || user.tabIndex != null) data.tabIndex = user.tabIndex;
-    if (keepUserPosition || !string.IsNullOrEmpty(user.rowBreak)) data.rowBreak = user.rowBreak ?? "";
-    if (keepUserPosition || !string.IsNullOrEmpty(user.categories)) data.categories = user.categories ?? "";
-    if (keepUserPosition || !string.IsNullOrEmpty(user.materials)) data.materials = user.materials ?? "";
+    if (!string.IsNullOrEmpty(user.index)) data.index = user.index;
+    if (user.tabIndex != null) data.tabIndex = user.tabIndex;
+    if (!string.IsNullOrEmpty(user.rowBreak)) data.rowBreak = user.rowBreak;
+    if (!string.IsNullOrEmpty(user.categories)) data.categories = user.categories;
+    if (!string.IsNullOrEmpty(user.materials)) data.materials = user.materials;
     return data;
   }
 
@@ -204,19 +214,20 @@ public class ToolManager
     var dirty = new HashSet<string>();
     Migrate(dirty);
     AddMissing(dirty);
-    if (Configuration.WriteFullToolData)
-      foreach (var entry in Raw.Where(IsReference)) dirty.Add(entry.File);
     foreach (var file in dirty) Write(file);
+    WriteSources();
+    ToolSync.SetDefinitions(Raw.Where(e => e.Data.enabled && IsDefinition(e.Data)).Select(e => (e.Equipment.ToLowerInvariant(), e.Data)));
 
     var resolved = new Dictionary<string, List<ToolData>>();
     foreach (var entry in Raw)
     {
       if (!entry.Data.enabled) continue;
       var data = entry.Data;
-      if (!string.IsNullOrEmpty(data.id))
+      if (IsReference(data))
       {
-        if (!Registry.TryGetValue(data.id, out var reg)) continue;
-        data = Merge(data, reg.Data);
+        var source = GetSource(data.id);
+        if (source == null) continue;
+        data = Merge(data, source.Data);
       }
       var key = entry.Equipment.ToLowerInvariant();
       if (!resolved.TryGetValue(key, out var list))
@@ -325,4 +336,128 @@ public class ToolManager
   {
     Yaml.SetupWatcher(Paths.ConfigPath, Pattern, Folder, FromFiles);
   }
+
+  public static List<string> GetReferencedIds() => [.. Raw.Where(e => IsReference(e.Data)).Select(e => e.Data.id).Distinct(StringComparer.OrdinalIgnoreCase)];
+  public static int GetServerHash(string id) => ServerHashes.TryGetValue(id, out var hash) ? hash : 0;
+
+  private static void SetServerTool(ServerTool tool)
+  {
+    var data = tool.Data.Clone();
+    data.enabled = true;
+    data.hash = tool.Hash;
+    ServerRegistry[data.id] = new(ServerOrigin, tool.Equipment.ToLowerInvariant(), data);
+    ServerHashes[data.id] = tool.Hash;
+  }
+  public static void UpdateServerTools(List<ServerTool> tools)
+  {
+    if (tools.Count == 0) return;
+    foreach (var tool in tools) SetServerTool(tool);
+    WriteSources();
+    RequestSync();
+  }
+
+  public static string Enable(string id)
+  {
+    var server = ToolSync.Catalog != null && ToolSync.Catalog.TryGetValue(id, out var tool) ? tool : null;
+    if (server != null)
+    {
+      SetServerTool(server);
+      WriteSources();
+    }
+    var entries = Raw.Where(e => string.Equals(e.Data.id, id, StringComparison.OrdinalIgnoreCase)).ToList();
+    if (entries.Count > 0)
+    {
+      foreach (var entry in entries) entry.Data.enabled = true;
+      foreach (var file in entries.Select(e => e.File).Distinct()) Write(file);
+      RequestSync();
+      return $"Enabled tool {id}.";
+    }
+    var source = GetSource(id);
+    if (source == null) return $"Tool {id} not found.";
+    Add(source.Equipment, new ToolData { id = source.Data.id, name = source.Data.name });
+    return $"Added tool {source.Data.name} to {source.Equipment}.";
+  }
+
+  public static string Disable(string id)
+  {
+    var entries = Raw.Where(e => string.Equals(e.Data.id, id, StringComparison.OrdinalIgnoreCase)).ToList();
+    if (entries.Count == 0) return $"Tool {id} is not added.";
+    // Mod tools would be added again, so they are only disabled.
+    var keep = Registry.ContainsKey(id);
+    foreach (var entry in entries)
+    {
+      if (keep || IsDefinition(entry.Data)) entry.Data.enabled = false;
+      else Raw.Remove(entry);
+    }
+    if (!keep && ServerRegistry.Remove(id))
+    {
+      ServerHashes.Remove(id);
+      WriteSources();
+    }
+    foreach (var file in entries.Select(e => e.File).Distinct()) Write(file);
+    RequestSync();
+    return $"Disabled tool {id}.";
+  }
+
+  public static List<ToolSource> GetSources()
+  {
+    Dictionary<string, ToolSource> sources = new(StringComparer.OrdinalIgnoreCase);
+    foreach (var reg in Registry.Values)
+      sources[reg.Data.id] = new(reg.Data.id, reg.ModId, reg.Equipment, GetSource(reg.Data.id)!.Data);
+    foreach (var reg in ServerRegistry.Values)
+      if (!sources.ContainsKey(reg.Data.id)) sources[reg.Data.id] = new(reg.Data.id, ServerOrigin, reg.Equipment, reg.Data);
+    if (ToolSync.Catalog != null)
+      foreach (var tool in ToolSync.Catalog.Values)
+        if (!sources.ContainsKey(tool.Data.id)) sources[tool.Data.id] = new(tool.Data.id, ServerOrigin, tool.Equipment, tool.Data);
+    foreach (var source in sources.Values)
+      source.Enabled = Raw.Any(e => e.Data.enabled && string.Equals(e.Data.id, source.Id, StringComparison.OrdinalIgnoreCase));
+    return [.. sources.Values];
+  }
+
+  // Same layout as the tool files so that tools can be copied as is.
+  private static void LoadSources()
+  {
+    var path = Path.Combine(Paths.ConfigPath, ServerSourcesFile);
+    if (!File.Exists(path)) return;
+    var data = Yaml.Deserialize<Dictionary<string, List<ToolData>>>(File.ReadAllText(path), ServerSourcesFile);
+    foreach (var kvp in data)
+    {
+      foreach (var tool in kvp.Value ?? [])
+      {
+        if (tool == null || string.IsNullOrEmpty(tool.id)) continue;
+        ServerRegistry[tool.id] = new(ServerOrigin, kvp.Key.ToLowerInvariant(), tool);
+        ServerHashes[tool.id] = tool.hash;
+      }
+    }
+  }
+
+  private static void WriteSources()
+  {
+    WriteSourceFile(SourcesFile, Registry.Values.OrderBy(r => r.Data.id));
+    WriteSourceFile(ServerSourcesFile, ServerRegistry.Values.OrderBy(r => r.Data.id));
+  }
+
+  private static void WriteSourceFile(string file, IEnumerable<Registered> sources)
+  {
+    var data = new Dictionary<string, List<ToolData>>();
+    foreach (var reg in sources)
+    {
+      if (!data.TryGetValue(reg.Equipment, out var list))
+        data[reg.Equipment] = list = [];
+      list.Add(reg.Data);
+    }
+    var path = Path.Combine(Paths.ConfigPath, file);
+    var yaml = Yaml.Serializer().Serialize(data);
+    if (File.Exists(path) && File.ReadAllText(path) == yaml) return;
+    File.WriteAllText(path, yaml);
+  }
+}
+
+public class ToolSource(string id, string origin, string equipment, ToolData data)
+{
+  public string Id = id;
+  public string Origin = origin;
+  public string Equipment = equipment;
+  public ToolData Data = data;
+  public bool Enabled;
 }

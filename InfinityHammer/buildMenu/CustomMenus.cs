@@ -250,6 +250,38 @@ public static class CustomMenu
     return categories;
   }
 
+  public static List<CategoryInfo> GenerateSources()
+  {
+    var filter = HammerMenuCommand.CurrentFilter;
+    return [.. ToolManager.GetSources()
+      .Where(s => string.IsNullOrEmpty(filter) ||
+        s.Data.name.StartsWith(filter, StringComparison.InvariantCultureIgnoreCase) ||
+        s.Id.IndexOf(filter, StringComparison.InvariantCultureIgnoreCase) >= 0)
+      .Where(s => IsToolCommandAllowed(new Tool(s.Data)))
+      .GroupBy(s => GroupName(s.Id))
+      .OrderBy(g => g.Key, StringComparer.InvariantCultureIgnoreCase)
+      .Select(g => new CategoryInfo
+      {
+        Name = g.Key,
+        Items = [.. g.OrderBy(s => s.Data.name, StringComparer.InvariantCultureIgnoreCase).Select(s => BuildItem(
+          // Different command per state, so the cached piece shows the right description.
+          s.Enabled ? $"tool_disable {s.Id}" : $"tool_enable {s.Id}",
+          s.Data.name,
+          $"{(s.Enabled ? "Enabled" : "Disabled")} ({s.Id}, {s.Origin}, {s.Equipment})\n{s.Data.description}",
+          true,
+          string.IsNullOrEmpty(s.Data.icon) ? null : s.Data.icon))]
+      })];
+  }
+
+  // "infinity_hammer.pipette" -> "Infinity Hammer".
+  private static string GroupName(string id)
+  {
+    var dot = id.IndexOf('.');
+    if (dot <= 0) return "Other";
+    var words = id.Substring(0, dot).Split(['_', ' '], StringSplitOptions.RemoveEmptyEntries);
+    return string.Join(" ", words.Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1)));
+  }
+
   public static List<CategoryInfo> GenerateBuilds()
   {
     var buildItems = GetBuildItems();

@@ -2,7 +2,8 @@
   - Adds field `id` to tools to reference tools from the code. Referenced tools update automatically and missing ones are added. Existing default tools are migrated.
   - Adds field `enabled` to tools.
   - Adds `ToolApi` for other mods to register tools.
-  - Adds setting `Write full tool data` to write the data of referenced tools to the yaml files.
+  - Adds server provided tools. Tools with `id` and `command` on the server are available to clients with `tool_enable`, `tool_disable`, `tool_sources` and `hammer_menu sources`.
+  - Adds files `infinity_tool_sources.yaml` and `infinity_tool_sources_server.yaml` to show the full data of default, mod and server tools.
 
 - v1.98
   - Adds `tool_vegetation` alias for the new `spawn_vegetation` command.
