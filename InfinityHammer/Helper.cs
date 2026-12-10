@@ -185,6 +185,14 @@ public static class HammerHelper
       UnityEngine.Random.state = state;
     }
     var ret = SafeInstantiate(location.m_prefab.Asset, location.m_prefab.Asset.transform.rotation, parent.transform);
+    // Randomize modifies the shared asset, so restore it like ZoneSystem.SpawnLocation does.
+    if (seed.HasValue)
+    {
+      foreach (var random in randomSpawns)
+        random.Reset();
+      foreach (var view in netViews)
+        view.gameObject.SetActive(true);
+    }
     location.m_prefab.Release();
     return ret;
   }
