@@ -142,6 +142,7 @@ Following commands exist for this:
   - Object: The rotation of the piece at the center of the selection. Same as Hybrid when placing a single object.
   - Player: The direction of the camera (not the character) when the mode is set. Set it again to update the direction.
     - Rounded to the closest rotation step from the rotation of the placement ghost. The step is 22.5 degrees or based on the snap divisions of Gizmo.
+  - In every mode, rotating the placement ghost also rotates the offset. The ghost turns around the frozen position.
 - `hammer_move_right [meters or number*auto]`: Moves the placement towards right left direction.
 - `hammer_move_up [meters or number*auto]`: Moves the placement towards the up direction.
 - `hammer_offset [forward,up,right]`: Sets the placement ghost offset.

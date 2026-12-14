@@ -196,8 +196,21 @@ public static class Position
     Override = null;
     if (Configuration.ResetOffsetOnUnfreeze) Offset = Vector3.zero;
   }
+  private static GameObject? LastGhost;
+  private static Quaternion LastRotation;
   public static void Apply(GameObject ghost)
   {
+    var rotation = ghost.transform.rotation;
+    if (ghost != LastGhost || rotation != LastRotation)
+    {
+      if (ghost == LastGhost && (Mode == MoveMode.World || Mode == MoveMode.Player) && !Selection.Get().TerrainGrid)
+      {
+        var frame = Frame(rotation);
+        Offset = Quaternion.Inverse(frame) * rotation * Quaternion.Inverse(LastRotation) * frame * Offset;
+      }
+      LastGhost = ghost;
+      LastRotation = rotation;
+    }
     if (Selection.Get().PlayerHeight)
     {
       var player = Helper.GetPlayer();
