@@ -153,7 +153,7 @@ public class HammerSelect
           views = [hovered];
       }
       if (views.Length == 0) return;
-      if (views.Length > 1)
+      if (views.Length > 1 && Configuration.CenterPiece != CenterPieceMode.Legacy)
       {
         var center = GetCenter(views, pars);
         views = views.OrderBy(view => view != center).ToArray();

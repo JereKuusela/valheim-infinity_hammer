@@ -64,6 +64,8 @@ public partial class Configuration
   public static float OverwriteHealth => IsEnabled(InfinityPermissionHash.OverwriteHealth, true) ? Parse.Float(configOverwriteHealth.Value) : 0f;
   public static ConfigEntry<string> configInvulnerability;
   public static string Invulnerability => IsEnabled(InfinityPermissionHash.Invulnerability, true) ? configInvulnerability.Value : InvulnerabilityMode.Off;
+  public static ConfigEntry<string> configCenterPiece;
+  public static string CenterPiece => configCenterPiece.Value;
   public static ConfigEntry<string> configSnapping;
   public static bool PreserveWear => configPreserveWear.Value;
   public static ConfigEntry<bool> configPreserveWear;
@@ -111,6 +113,7 @@ public partial class Configuration
     configInvulnerability = wrapper.Bind(section, "Set invulnerability", InvulnerabilityMode.Off, new ConfigDescription("Built objects are invulnerable.", new AcceptableValueList<string>(InvulnerabilityMode.Off, InvulnerabilityMode.On, InvulnerabilityMode.Damaged, InvulnerabilityMode.Worn, InvulnerabilityMode.Legacy)));
     configPreserveWear = wrapper.Bind(section, "Preserve wear levels", false, "Prevents wear level from being overridden by invulnerability");
     configZoopMagic = wrapper.Bind(section, "Zoop magic mode", ZoopMagicMode.Off, new ConfigDescription("Zoop magic mode.", new AcceptableValueList<string>(ZoopMagicMode.Off, ZoopMagicMode.Mild, ZoopMagicMode.Wild)));
+    configCenterPiece = wrapper.Bind(section, "Center piece mode", CenterPieceMode.Hover, new ConfigDescription("How the center object is picked when selecting multiple objects.", new AcceptableValueList<string>(CenterPieceMode.Hover, CenterPieceMode.Legacy)));
 
     configNoCreator = wrapper.Bind(section, "No creator", false, "Reduces save data by not setting the creator id.");
     configNoTarget = wrapper.Bind(section, "No target", false, "Prevents the build piece being targeted by enemies.");
@@ -154,6 +157,11 @@ public static class SnappingMode
   public const string Corners = "Corners";
   public const string Edges = "Edges";
   public const string Off = "Off";
+}
+public static class CenterPieceMode
+{
+  public const string Hover = "Hover";
+  public const string Legacy = "Legacy";
 }
 public static class ZoopMagicMode
 {

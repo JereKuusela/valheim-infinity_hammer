@@ -254,6 +254,7 @@ For example you could bind command `hammer_rotate_y random;hammer_place` to buil
 
 - Enabled (default: `true`): If disabled, removes most features.
 - Allow in dungeons (default: `true`): Building is allowed in dungeons.
+- Center piece mode (default: `Hover`): `Legacy` uses the first found object as the center when selecting multiple objects.
 - Dimensions: Measurements for objects.
 - Disable loot (default: `false`): Creatures and structures won't drop loot when destroyed with the hammer.
 - Ignore no build (default: `true`): "Mystical power" no longer prevents building.

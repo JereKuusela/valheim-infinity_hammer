@@ -131,7 +131,7 @@ public partial class ObjectSelection : BaseSelection
     }
     SelectedPrefab.transform.position = Vector3.zero;
     Snapping.GenerateSnapPoints(SelectedPrefab);
-    PlaceAtCenter = true;
+    PlaceAtCenter = Configuration.CenterPiece != CenterPieceMode.Legacy;
     CountObjects();
     PlaceRotation.Set(SelectedPrefab);
     Scaling.Set(SelectedPrefab);
