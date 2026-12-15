@@ -95,7 +95,7 @@ public static class Snapping
   }
   public static void BuildSnaps(GameObject obj)
   {
-    if (!Configuration.Dimensions.TryGetValue(Utils.GetPrefabName(obj).ToLower(), out var extends))
+    if (!HammerMeasureCommand.TryGetSize(obj, out var extends))
       return;
     var size = extends / 2;
     var useEdges = Configuration.Snapping == SnappingMode.Edges || Configuration.Snapping == SnappingMode.All;
