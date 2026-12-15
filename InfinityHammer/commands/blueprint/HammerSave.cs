@@ -88,6 +88,13 @@ public class HammerSaveCommand : TextReceiver
           bp.SnapPoints.Add(new(snap.transform.localPosition, Quaternion.identity));
       }
     }
+    var centerName = centerPiece == "" ? bp.CenterPiece : centerPiece;
+    var center = bp.Objects.Where(o => o.Prefab == centerName).OrderBy(o => o.Pos.sqrMagnitude).FirstOrDefault();
+    if (center != null)
+    {
+      bp.Objects.Remove(center);
+      bp.Objects.Insert(0, center);
+    }
     var offset = bp.Center(centerPiece, true);
     bp.Coordinates = player.m_placementGhost.transform.position - offset;
     return bp;
