@@ -145,6 +145,7 @@ public class HammerParameters
       if (name == "paint") Paint = Parse.Float(value);
       if (name == "smooth")
       {
+        values = Parse.SplitWithEmpty(value);
         if (values.Length > 0 && !string.IsNullOrWhiteSpace(values[0]))
           HeightSmooth = ClampSmooth(values[0]);
         if (values.Length > 1 && !string.IsNullOrWhiteSpace(values[1]))
