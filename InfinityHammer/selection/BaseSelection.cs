@@ -87,7 +87,7 @@ public class BaseSelection
       zdo.Set(Hashes.ScaleBackupScalarHash, scale);
     }
   }
-  private static Vector3 GetPrefabScale(int hash)
+  protected static Vector3 GetPrefabScale(int hash)
   {
     var prefab = ZNetScene.instance.GetPrefab(hash);
     return prefab ? prefab.transform.localScale : Vector3.one;
