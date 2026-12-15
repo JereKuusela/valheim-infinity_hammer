@@ -10,7 +10,7 @@ class ToolStartupTests
     {
       ToolManager.Initialize(); C(ToolManager.Tools.ContainsKey("hammer"), "first initialization loads tools without watcher event"); C(Service.Yaml.Loads == 2, "new file immediately loaded after creation"); C(ToolManager.Get("hammer").Count == 1, "default loaded once"); C(File.ReadAllText(Path.Combine(Paths.ConfigPath, "infinity_tools.yaml")) == "DEFAULT", "default file written");
       File.WriteAllText(Path.Combine(Paths.ConfigPath, "infinity_tools.yaml"), "custom"); ToolManager.FromFiles(); C(ToolManager.Get("hammer")[0].Name == "custom", "existing custom tools respected"); C(File.ReadAllText(Path.Combine(Paths.ConfigPath, "infinity_tools.yaml")) == "custom", "custom file not overwritten");
-      Service.Yaml.Invalid = true; ToolManager.FromFiles(); C(ToolManager.Tools.Count == 0 && ServerDevcommands.Log.Warnings == 1, "invalid existing file reported, not replaced with defaults"); C(File.ReadAllText(Path.Combine(Paths.ConfigPath, "infinity_tools.yaml")) == "custom", "invalid file preserved");
+      Service.Yaml.Invalid = true; ToolManager.FromFiles(); C(ToolManager.Tools.Count == 0 && Log.Warnings == 1, "invalid existing file reported, not replaced with defaults"); C(File.ReadAllText(Path.Combine(Paths.ConfigPath, "infinity_tools.yaml")) == "custom", "invalid file preserved");
       System.Console.WriteLine($"PASS {n} production tool initialization assertions (filesystem real; parser/watcher substitutes)");
     }
     finally { Directory.Delete(Paths.ConfigPath, true); }
@@ -18,9 +18,9 @@ class ToolStartupTests
 }
 namespace BepInEx { public static class Paths { public static string ConfigPath = ""; } }
 namespace HarmonyLib { public class HarmonyPatch : Attribute { } }
-namespace InfinityHammer { public class ToolData { public string name = ""; public bool IsDefaultData; } public class Tool { public string Name; public Tool(ToolData d) { Name = d.name; } } public static class InitialData { public static string Get() => "DEFAULT"; } }
+namespace InfinityHammer { public class ToolData { public string name = ""; public bool IsDefaultData; } public class Tool { public string Name; public Tool(ToolData d) { Name = d.name; } } public static class InitialData { public static string Get() => "DEFAULT"; } public static class Log { public static int Warnings; public static void Info(string s) { } public static void Warning(string s) => Warnings++; } }
 public class Player { public static Player? m_localPlayer; public void UpdateAvailablePiecesList() { } }
-namespace ServerDevcommands { public static class Settings { public static string Substitution = ""; } public static class AliasManager { public static void AddAlias(string a, string b) { } } public static class Log { public static int Warnings; public static void Info(string s) { } public static void Warning(string s) => Warnings++; } }
+namespace ServerDevcommands { public static class Settings { public static string Substitution = ""; } public static class AliasManager { public static void AddAlias(string a, string b) { } } }
 namespace Service
 {
   public static class Yaml

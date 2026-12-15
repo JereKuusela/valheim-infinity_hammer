@@ -24,6 +24,7 @@ public class InfinityHammer : BaseUnityPlugin
 #nullable enable
   public void Awake()
   {
+    Log.Init(Logger);
     new Harmony(GUID).PatchAll();
     Wrapper = new("hammer_config", Config);
     Configuration.Init(Wrapper);
