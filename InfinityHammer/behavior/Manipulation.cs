@@ -69,6 +69,22 @@ public static class Manipulation
           .InstructionEnumeration();
   }
 
+  [HarmonyPatch(typeof(Player), nameof(Player.UpdatePlacementGhost)), HarmonyTranspiler]
+  static IEnumerable<CodeInstruction> TiltPlacementGhost(IEnumerable<CodeInstruction> instructions)
+  {
+    var matcher = new CodeMatcher(instructions)
+          .MatchForward(false, new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Player), nameof(Player.m_placeRotation))))
+          .MatchForward(false, new CodeMatch(OpCodes.Stloc_S));
+    var rotation = matcher.Operand;
+    return matcher
+          .Advance(1)
+          .Insert(new CodeInstruction(OpCodes.Ldloc_S, rotation),
+                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(PlaceRotation), nameof(PlaceRotation.ApplyTilt))),
+                new CodeInstruction(OpCodes.Stloc_S, rotation)
+          )
+          .InstructionEnumeration();
+  }
+
   [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.UnequipItem)), HarmonyPrefix]
   static void UnfreezeOnUnequip(Humanoid __instance, ItemDrop.ItemData item)
   {
