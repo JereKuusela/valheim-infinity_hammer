@@ -40,6 +40,7 @@ public partial class ObjectSelection : BaseSelection
   public TerrainHeight? TerrainHeightInfo;
   public TerrainPaint? TerrainPaintInfo;
   public bool UsesSelectionRoot { get; private set; }
+  private readonly bool HasCustomSnapPoints;
   private string SelectionBaseDescription = "";
   private Piece.Requirement[]? CachedResources;
   private bool ResourcesDirty = true;
@@ -202,6 +203,7 @@ public partial class ObjectSelection : BaseSelection
     if (CanCollapseToSingleObject)
       ToSingle();
 
+    HasCustomSnapPoints = UsesSelectionRoot && (centerPieceExists || bp.SnapPoints.Count > 0);
     // Snapping not needed when the user is using a specific center point.
     if (!centerPieceExists)
     {
@@ -578,15 +580,13 @@ public partial class ObjectSelection : BaseSelection
     }
   }
 
-  public GameObject AddObject(ZNetView view, Vector3 pos)
+  public GameObject AddObject(ZNetView view, Vector3 pos, SelectedObject source)
   {
     if (!UsesSelectionRoot)
       ToMulti();
     var localRot = Quaternion.Inverse(SelectedPrefab.transform.rotation) * view.transform.rotation;
     var obj = HammerHelper.ChildInstantiate(view, SelectedPrefab, pos, localRot, true);
-    if (Configuration.Snapping != SnappingMode.Off)
-      Snapping.RegenerateSnapPoints(SelectedPrefab);
-    Objects.Add(new SelectedObject(Objects[0].Prefab, Objects[0].Scalable, Objects[0].Data));
+    Objects.Add(new SelectedObject(source.Prefab, source.Scalable, source.Data));
     ResourcesDirty = true;
     return obj;
   }
@@ -619,8 +619,6 @@ public partial class ObjectSelection : BaseSelection
     ResourcesDirty = true;
     if (CanCollapseToSingleObject)
       ToSingle();
-    else if (Configuration.Snapping != SnappingMode.Off)
-      Snapping.RegenerateSnapPoints(SelectedPrefab);
   }
   private void ToSingle()
   {

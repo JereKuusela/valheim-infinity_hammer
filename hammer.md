@@ -189,7 +189,7 @@ The selection can be multiplied with zooping:
 
 Possible directions are `backward`, `down`, `forward`,`left`, `right` and `up`.
 
-The step sets the distance between cloned objects. By default this is the size of the object.
+The step sets the distance between cloned objects. By default this is the size of the object or the selected objects.
 
 The recommended way is to set a keybinding in the config. Custom bindings can also be used for special cases.
 

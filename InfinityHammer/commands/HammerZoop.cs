@@ -72,11 +72,11 @@ public partial class ObjectSelection : BaseSelection
   private int ZoopsY = 0;
   private int ZoopsZ = 0;
   private Vector3 ZoopOffset = new();
-  private Vector3 ZoopOrigin = new();
-  private readonly Dictionary<Vector3Int, GameObject> Zoops = [];
+  private Quaternion ZoopRotation = Quaternion.identity;
+  private readonly Dictionary<Vector3Int, List<GameObject>> Zoops = [];
   public void ZoopReset()
   {
-    foreach (var zoop in Zoops.Values.ToList())
+    foreach (var zoop in Zoops.Values.SelectMany(objs => objs))
     {
       if (zoop)
         RemoveObject(zoop);
@@ -85,13 +85,13 @@ public partial class ObjectSelection : BaseSelection
     ZoopsY = 0;
     ZoopsZ = 0;
     ZoopOffset = new();
-    ZoopOrigin = new();
     Zoops.Clear();
     ZoopPostprocess();
   }
   private void RemoveChildSub(Vector3Int index)
   {
-    RemoveObject(Zoops[index]);
+    foreach (var obj in Zoops[index])
+      RemoveObject(obj);
     Zoops.Remove(index);
   }
   private void RemoveChildX()
@@ -114,11 +114,10 @@ public partial class ObjectSelection : BaseSelection
   }
   private void AddChildSub(Vector3Int index)
   {
-    var basePrefab = BasePrefab;
-    if (Zoops.Count == 0)
-      ZoopOrigin = UsesSelectionRoot ? basePrefab.transform.localPosition : Vector3.zero;
-    var pos = ZoopOrigin + GetOffset(index);
-    Zoops[index] = AddObject(basePrefab.GetComponent<ZNetView>(), pos);
+    var baseObjects = BaseObjects;
+    var shift = GetOffset(index) - (Zoops.Count > 0 ? GetOffset(Zoops.First().Key) : Vector3.zero);
+    var positions = baseObjects.Select(obj => (UsesSelectionRoot ? obj.transform.localPosition : Vector3.zero) + shift).ToList();
+    Zoops[index] = baseObjects.Select((obj, i) => AddObject(obj.GetComponent<ZNetView>(), positions[i], Objects[i])).ToList();
     if (Configuration.ZoopMagic == ZoopMagicMode.Mild) Center();
     if (Configuration.ZoopMagic == ZoopMagicMode.Wild) CenterOnRandomChild();
   }
@@ -168,37 +167,82 @@ public partial class ObjectSelection : BaseSelection
     offset.x *= index.x;
     offset.y *= index.y;
     offset.z *= index.z;
-    return offset;
+    return ZoopRotation * offset;
   }
-  private GameObject BasePrefab
+  private List<GameObject> BaseObjects
   {
     get
     {
       if (Zoops.Count > 0)
         return Zoops.First().Value;
-      if (UsesSelectionRoot && Objects.Count == 1)
-        return Snapping.GetChildren(SelectedPrefab).FirstOrDefault() ?? SelectedPrefab;
-      return SelectedPrefab;
+      if (UsesSelectionRoot)
+        return Snapping.GetChildren(SelectedPrefab);
+      return [SelectedPrefab];
     }
   }
-  private Vector3 PrefabScale => GetPrefabScale(Utils.GetPrefabName(BasePrefab).GetStableHashCode());
   private void UpdateOffsetX(string offset)
   {
-    var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.x = size.x / PrefabScale.x;
+    ZoopOffset.x = ParseZoopSize(offset).x;
   }
   private void UpdateOffsetY(string offset)
   {
-    var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.y = size.y / PrefabScale.y;
+    ZoopOffset.y = ParseZoopSize(offset).y;
   }
   private void UpdateOffsetZ(string offset)
   {
-    var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.z = size.z / PrefabScale.z;
+    ZoopOffset.z = ParseZoopSize(offset).z;
   }
+  private Vector3 ParseZoopSize(string value)
+  {
+    var objs = BaseObjects;
+    if (objs.Count == 1)
+      return Vector3.Scale(HammerHelper.ParseSize(objs[0], value), GetZoopScale(objs[0]));
+    var pieces = objs.Where(obj => !IsItem(obj)).ToList();
+    if (pieces.Count == 0) pieces = objs;
+    if (Zoops.Count == 0)
+      ZoopRotation = GetZoopRotation(pieces);
+    if (!value.Contains("auto"))
+      return HammerHelper.ParseSize(objs[0], value);
+    var measured = pieces.Where(obj => HammerMeasureCommand.TryGetSize(obj, out _)).ToList();
+    if (measured.Count == 0) throw new InvalidOperationException("Missing object dimensions.");
+    var bounds = GetZoopBounds(measured[0]);
+    foreach (var obj in measured)
+      bounds.Encapsulate(GetZoopBounds(obj));
+    return Parse.Multiplier(value) * bounds.size;
+  }
+  private static bool IsItem(GameObject obj)
+  {
+    var prefab = ZNetScene.instance.GetPrefab(Utils.GetPrefabName(obj));
+    return prefab && prefab.GetComponent<ItemDrop>();
+  }
+  private Vector3 GetZoopScale(GameObject obj)
+  {
+    var scale = UsesSelectionRoot ? obj.transform.localScale : Vector3.one;
+    var prefabScale = GetPrefabScale(Utils.GetPrefabName(obj).GetStableHashCode());
+    return new(scale.x / prefabScale.x, scale.y / prefabScale.y, scale.z / prefabScale.z);
+  }
+  private static Quaternion GetZoopRotation(List<GameObject> objs)
+  {
+    var yaws = objs.Select(obj => Mathf.Repeat(obj.transform.localEulerAngles.y + 45f, 90f) - 45f);
+    var yaw = yaws.GroupBy(Mathf.Round).OrderByDescending(group => group.Count()).First().First();
+    return Quaternion.Euler(0f, yaw, 0f);
+  }
+  private Bounds GetZoopBounds(GameObject obj)
+  {
+    HammerMeasureCommand.TryGetSize(obj, out var size);
+    size = Vector3.Scale(size, GetZoopScale(obj));
+    var toZoop = Quaternion.Inverse(ZoopRotation);
+    var rotation = toZoop * obj.transform.localRotation;
+    var x = rotation * new Vector3(size.x, 0f, 0f);
+    var y = rotation * new Vector3(0f, size.y, 0f);
+    var z = rotation * new Vector3(0f, 0f, size.z);
+    return new(toZoop * obj.transform.localPosition, Abs(x) + Abs(y) + Abs(z));
+  }
+  private static Vector3 Abs(Vector3 value) => new(Math.Abs(value.x), Math.Abs(value.y), Math.Abs(value.z));
   private void ZoopPostprocess()
   {
+    if (UsesSelectionRoot && !HasCustomSnapPoints && Configuration.Snapping != SnappingMode.Off)
+      Snapping.RegenerateSnapPoints(SelectedPrefab);
     CountObjects();
     var scale = Scaling.Get().Vec3;
     Helper.GetPlayer().SetupPlacementGhost();
@@ -206,8 +250,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopRight(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsX < 0)
     {
       RemoveChildX();
@@ -222,8 +265,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopLeft(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsX > 0)
     {
       RemoveChildX();
@@ -238,8 +280,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopUp(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsY < 0)
     {
       RemoveChildY();
@@ -254,8 +295,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopDown(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsY > 0)
     {
       RemoveChildY();
@@ -270,8 +310,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopForward(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsZ < 0)
     {
       RemoveChildZ();
@@ -286,8 +325,7 @@ public partial class ObjectSelection : BaseSelection
   }
   public void ZoopBackward(string offset)
   {
-    if (!BasePrefab) return;
-    if (Objects.Count > 1 && ZoopsX == 0 && ZoopsY == 0 && ZoopsZ == 0) return;
+    if (BaseObjects.Count == 0) return;
     if (ZoopsZ > 0)
     {
       RemoveChildZ();
