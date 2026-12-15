@@ -181,20 +181,21 @@ public partial class ObjectSelection : BaseSelection
       return SelectedPrefab;
     }
   }
+  private Vector3 PrefabScale => GetPrefabScale(Utils.GetPrefabName(BasePrefab).GetStableHashCode());
   private void UpdateOffsetX(string offset)
   {
     var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.x = size.x * BasePrefab.transform.localScale.z;
+    ZoopOffset.x = size.x / PrefabScale.x;
   }
   private void UpdateOffsetY(string offset)
   {
     var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.y = size.y * BasePrefab.transform.localScale.y;
+    ZoopOffset.y = size.y / PrefabScale.y;
   }
   private void UpdateOffsetZ(string offset)
   {
     var size = HammerHelper.ParseSize(BasePrefab, offset);
-    ZoopOffset.z = size.z * BasePrefab.transform.localScale.z;
+    ZoopOffset.z = size.z / PrefabScale.z;
   }
   private void ZoopPostprocess()
   {
