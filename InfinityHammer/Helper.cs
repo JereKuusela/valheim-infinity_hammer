@@ -49,8 +49,8 @@ public static class HammerHelper
     if (value.Contains("auto"))
     {
       if (!ghost) throw new InvalidOperationException("No placement ghost.");
-      if (!Configuration.Dimensions.TryGetValue(Utils.GetPrefabName(ghost).ToLower(), out size))
-        throw new InvalidOperationException("Missing object dimensions. Try placing the object to fix the issue.");
+      if (!HammerMeasureCommand.TryGetSize(ghost, out size))
+        throw new InvalidOperationException("Missing object dimensions.");
     }
     return multiplier * size;
   }
@@ -72,22 +72,19 @@ public static class HammerHelper
   ///<summary>Returns whether the ghost is square on x-axis.</summary>
   public static bool IsSquareX(GameObject ghost)
   {
-    if (!ghost) return false;
-    var size = Configuration.Dimensions[Utils.GetPrefabName(ghost).ToLower()];
+    if (!ghost || !HammerMeasureCommand.TryGetSize(ghost, out var size)) return false;
     return size.y - size.z < 0.01f;
   }
   ///<summary>Returns whether the ghost is square on y-axis.</summary>
   public static bool IsSquareY(GameObject ghost)
   {
-    if (!ghost) return false;
-    var size = Configuration.Dimensions[Utils.GetPrefabName(ghost).ToLower()];
+    if (!ghost || !HammerMeasureCommand.TryGetSize(ghost, out var size)) return false;
     return size.x - size.z < 0.01f;
   }
   ///<summary>Returns whether the ghost is square on z-axis.</summary>
   public static bool IsSquareZ(GameObject ghost)
   {
-    if (!ghost) return false;
-    var size = Configuration.Dimensions[Utils.GetPrefabName(ghost).ToLower()];
+    if (!ghost || !HammerMeasureCommand.TryGetSize(ghost, out var size)) return false;
     return size.x - size.y < 0.01f;
   }
   public static void Message(Terminal instance, string message)

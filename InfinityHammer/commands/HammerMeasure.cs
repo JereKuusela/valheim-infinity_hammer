@@ -21,12 +21,29 @@ public class HammerMeasureCommand
       bounds.Encapsulate(c.bounds);
     Configuration.SetDimension(name, bounds.size);
   }
+  public static bool TryGetSize(GameObject obj, out Vector3 size)
+  {
+    var name = Utils.GetPrefabName(obj);
+    if (Configuration.Dimensions.TryGetValue(name.ToLower(), out size)) return true;
+    var prefab = ZNetScene.instance.GetPrefab(name);
+    if (prefab && prefab.GetComponentInChildren<Collider>()) Measure(prefab);
+    return Configuration.Dimensions.TryGetValue(name.ToLower(), out size);
+  }
+  private static void Measure(GameObject prefab)
+  {
+    ZNetView.m_forceDisableInit = true;
+    var obj = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+    if (obj.TryGetComponent(out ShieldGenerator shield))
+      shield.m_isPlacementGhost = true;
+    CheckWithCollider(obj);
+    UnityEngine.Object.Destroy(obj);
+    ZNetView.m_forceDisableInit = false;
+  }
   public HammerMeasureCommand()
   {
     AutoComplete.RegisterEmpty("hammer_measure");
     Helper.Command("hammer_measure", "Tries to measure all structures.", (args) =>
     {
-      ZNetView.m_forceDisableInit = true;
       foreach (var prefab in ZNetScene.instance.m_prefabs)
       {
         if (prefab.name == "Player") continue;
@@ -37,13 +54,8 @@ public class HammerMeasureCommand
         if (prefab.GetComponentInChildren<ItemDrop>() && !prefab.GetComponentInChildren<Piece>()) continue;
         if (prefab.GetComponentInChildren<RandomFlyingBird>()) continue;
         if (!prefab.GetComponentInChildren<Collider>()) continue;
-        var obj = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
-        if (obj.TryGetComponent(out ShieldGenerator shield))
-          shield.m_isPlacementGhost = true;
-        CheckWithCollider(obj);
-        UnityEngine.Object.Destroy(obj);
+        Measure(prefab);
       }
-      ZNetView.m_forceDisableInit = false;
       HammerHelper.Message(args.Context, "Objects measured.");
     });
     AutoComplete.Register("hammer_print_scalable", (index) =>
