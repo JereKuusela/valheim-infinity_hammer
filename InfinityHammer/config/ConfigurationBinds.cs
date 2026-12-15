@@ -34,6 +34,9 @@ public partial class Configuration
   public static ConfigEntry<KeyboardShortcut> pickAll;
   public static ConfigEntry<KeyboardShortcut> pickAllFrozen;
   public static ConfigEntry<KeyboardShortcut> resetOffset;
+  public static ConfigEntry<KeyboardShortcut> rotateX;
+  public static ConfigEntry<KeyboardShortcut> rotateZ;
+  public static ConfigEntry<KeyboardShortcut> resetRotation;
   public static ConfigEntry<KeyboardShortcut> moveMode;
   public static ConfigEntry<KeyboardShortcut> undo;
   public static ConfigEntry<KeyboardShortcut> redo;
@@ -42,7 +45,9 @@ public partial class Configuration
   public static ConfigEntry<string> moveAmount;
   public static ConfigEntry<string> moveAmountLarge;
   public static ConfigEntry<string> gridPrecision;
+  public static ConfigEntry<string> rotateAmount;
 #nullable enable
+  public static float RotateAmount => Parse.Float(rotateAmount.Value, 22.5f);
   private static bool WarnedMoveMode = false;
   private static bool SetsPlayerMode()
   {
@@ -58,11 +63,14 @@ public partial class Configuration
     moveAmount = wrapper.Bind(section, "Move amount", "0.1", "Meters to move with move binds.");
     moveAmountLarge = wrapper.Bind(section, "Move amount large", "1", "Meters to move with large move binds.");
     gridPrecision = wrapper.Bind(section, "Grid precision", "1", "Grid precision in meters.");
+    rotateAmount = wrapper.Bind(section, "Rotate amount", "22.5", "Degrees to rotate with rotate binds. Also the rotation step without Gizmo mod.");
 
     buildScale = wrapper.BindWheelCommand("hammer_zoom 5%", section, "Build scaling (mouse wheel)", new KeyboardShortcut(KeyCode.LeftShift), "Changes the selection scale.", "build");
     zoopForward = wrapper.BindWheelCommand("hammer_zoop_forward auto", section, "Zooping forward (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Zoops next to each other.", "build");
     zoopHorizontal = wrapper.BindWheelCommand("hammer_zoop_right auto", section, "Zooping horizontal (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Zoops next to each other.", "build");
     zoopVertical = wrapper.BindWheelCommand("hammer_zoop_up auto", section, "Zooping vertical (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Zoops next to each other.", "build");
+    rotateX = wrapper.BindWheelCommand(() => $"hammer_rotate_x {rotateAmount.Value}", section, "Rotate X (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Rotates around the X axis.", "build");
+    rotateZ = wrapper.BindWheelCommand(() => $"hammer_rotate_z {rotateAmount.Value}", section, "Rotate Z (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Rotates around the Z axis.", "build");
     moveUp = wrapper.BindCommand(() => $"hammer_move_up {moveAmount.Value}", section, "Move up", new KeyboardShortcut(KeyCode.PageUp), "Precise placement.", "build, command");
     moveUpLarge = wrapper.BindCommand(() => $"hammer_move_up {moveAmountLarge.Value}", section, "Move up (large)", new KeyboardShortcut(KeyCode.PageUp, KeyCode.LeftAlt), "Precise placement.", "build, command");
     moveDown = wrapper.BindCommand(() => $"hammer_move_down {moveAmount.Value}", section, "Move down", new KeyboardShortcut(KeyCode.PageDown), "Precise placement.", "build, command");
@@ -77,6 +85,7 @@ public partial class Configuration
     moveBackwardLarge = wrapper.BindCommand(() => $"hammer_move_backward {moveAmountLarge.Value}", section, "Move backward (large)", new KeyboardShortcut(KeyCode.DownArrow, KeyCode.LeftAlt), "Precise placement.", "build, command");
     freeze = wrapper.BindCommand("hammer_freeze", section, "Freeze selection", new KeyboardShortcut(KeyCode.Keypad0), "Freezes placement position for precise placement.", "build, command");
     resetOffset = wrapper.BindCommand("hammer_offset", section, "Reset offset", new KeyboardShortcut(KeyCode.None), "Resets the offset.", "build, command");
+    resetRotation = wrapper.BindCommand("hammer_rotation", section, "Reset rotation", new KeyboardShortcut(KeyCode.None), "Resets the rotation.", "build");
     moveMode = wrapper.BindCommand(() => SetsPlayerMode() ? "hammer_move_mode player" : "hammer_move_mode", section, "Cycle move direction", new KeyboardShortcut(KeyCode.None), "Cycles which directions the move binds follow: Hybrid (ghost rotation), World (north), Object (rotation of the center piece) or Player (camera direction). Hold Command modifier 1 to set Player directly (unless it is part of this key).", "build, command");
     select = wrapper.BindCommand("hammer", section, "Select", new KeyboardShortcut(KeyCode.Keypad5), "Select the hovered object.");
     selectFrozen = wrapper.BindCommand("hammer freeze", section, "Select frozen", new KeyboardShortcut(KeyCode.Keypad5, KeyCode.LeftControl), "Select the hovered object.");

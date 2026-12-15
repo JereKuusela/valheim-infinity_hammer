@@ -51,6 +51,7 @@ public static class PlacementInfo
     var lines = Rules.SelectMany(rule => rule());
     var token = StatusToken(status);
     if (token != "") lines = lines.Prepend(Game(token));
+    if (PlaceRotation.Tilt != Quaternion.identity) lines = lines.Append("Rotation: " + HammerHelper.PrintYXZ(tr.rotation.eulerAngles));
     Text = string.Join("\n", lines);
     return Text;
   }

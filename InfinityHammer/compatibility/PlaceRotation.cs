@@ -62,7 +62,7 @@ public static class PlaceRotation
   }
   private static float SnapStep()
   {
-    if (Comfy == null) return 22.5f;
+    if (Comfy == null) return Reloaded == null ? Configuration.RotateAmount : 22.5f;
     var divisions = AccessTools.Property(Comfy.GetType("ComfyGizmo.PluginConfig"), "SnapDivisions")?.GetValue(null) as ConfigEntry<int>;
     return divisions == null ? 22.5f : 180f / divisions.Value;
   }

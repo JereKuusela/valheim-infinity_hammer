@@ -59,6 +59,12 @@ public class HammerRotateCommand
       var amount = ParseArgs(args.Args, HammerHelper.IsSquareZ);
       PlaceRotation.RotateZ(amount);
     });
+    AutoComplete.Register("hammer_rotation", (int index, int subIndex) => index == 0 ? ParameterInfo.YXZ("Rotation", subIndex) : ParameterInfo.None);
+    Helper.Command("hammer_rotation", "[rotY,rotX,rotZ=0,0,0] - Sets the rotation.", (args) =>
+    {
+      var value = args.Length > 1 ? Parse.VectorYXZ(args[1]) : Vector3.zero;
+      PlaceRotation.Set(Quaternion.Euler(value));
+    });
     AutoComplete.Register("hammer_rotate", (int index) =>
    {
      if (index == 0) return ParameterInfo.Create("Direction (1 or -1) to rotate.)");
