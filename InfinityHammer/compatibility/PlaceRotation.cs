@@ -9,18 +9,16 @@ public static class PlaceRotation
 {
   public static Assembly? Comfy = null;
   public static Assembly? Reloaded = null;
+  public static Quaternion Tilt = Quaternion.identity;
   public static void Set(GameObject obj)
   {
-    var player = Helper.GetPlayer();
-    var rotation = obj.transform.rotation;
-    player.m_placeRotation = Mathf.RoundToInt(rotation.eulerAngles.y / 22.5f);
+    SetYaw(obj.transform.rotation);
     if (Comfy != null) ComfySet(obj.GetComponent<Piece>());
     if (Reloaded != null) SetReloaded(obj.transform.rotation);
   }
   public static void Set(Quaternion rotation)
   {
-    var player = Helper.GetPlayer();
-    player.m_placeRotation = Mathf.RoundToInt(rotation.eulerAngles.y / 22.5f);
+    SetYaw(rotation);
     if (Comfy == null && Reloaded == null) return;
     var ghost = HammerHelper.GetPlacementGhost();
     if (!ghost) return;
@@ -28,6 +26,14 @@ public static class PlaceRotation
     if (Comfy != null) ComfySet(ghost.GetComponent<Piece>());
     if (Reloaded != null) SetReloaded(ghost.transform.rotation);
   }
+  private static void SetYaw(Quaternion rotation)
+  {
+    var player = Helper.GetPlayer();
+    player.m_placeRotation = Mathf.RoundToInt(rotation.eulerAngles.y / 22.5f);
+    if (Comfy == null && Reloaded == null)
+      Tilt = Quaternion.Inverse(Quaternion.Euler(0f, player.m_placeRotation * 22.5f, 0f)) * rotation;
+  }
+  public static Quaternion ApplyTilt(Quaternion rotation) => rotation * Tilt;
   public static void RotateX(float rotation)
   {
     Rotate(new Vector3(rotation, 0f, 0f));
