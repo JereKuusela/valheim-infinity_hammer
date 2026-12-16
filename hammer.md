@@ -200,6 +200,8 @@ Zoop mode can be cycled or set with command `hammer_zoop_mode [straight/curve] [
 
 Command `hammer_zoop_angle [multiplier=2]` multiplies the angle in the curve mode. The bind Zoop curve angle (mouse wheel) doubles or halves it.
 
+Command `hammer_zoop_gap [meters=0.5]` adds meters between the zooped objects (setting "Zoop gap", default 0). The bind Zoop gap (mouse wheel) adds or removes 0.5 meters. Negative gap overlaps the objects.
+
 Examples:
 
 - `hammer_zoop_right auto`: Clones the selected object to next to it.

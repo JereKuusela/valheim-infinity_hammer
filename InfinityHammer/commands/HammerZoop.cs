@@ -181,14 +181,15 @@ public partial class ObjectSelection : BaseSelection
   }
   private (Vector3, Quaternion) GetPose(Vector3Int index)
   {
-    var offset = ZoopOffset;
+    var step = ZoopOffset + Configuration.ZoopGap * Vector3.one;
+    var offset = step;
     offset.x *= index.x;
     offset.y *= index.y;
     offset.z *= index.z;
     var angle = ZoopMode == ZoopMode.Curve ? Configuration.ZoopCurveAngle : 0f;
     if (angle == 0f) return (ZoopRotation * offset, Quaternion.identity);
     var turn = Quaternion.Euler(0f, angle * index.x, 0f);
-    var center = Vector3.forward * (ZoopOffset.x / 2f / Mathf.Tan(angle * Mathf.Deg2Rad / 2f));
+    var center = Vector3.forward * (step.x / 2f / Mathf.Tan(angle * Mathf.Deg2Rad / 2f));
     offset.x = 0f;
     return (ZoopRotation * (turn * (center + offset) - center), turn);
   }
