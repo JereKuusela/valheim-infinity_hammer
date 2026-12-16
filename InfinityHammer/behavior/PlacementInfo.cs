@@ -51,7 +51,7 @@ public static class PlacementInfo
     var lines = Rules.SelectMany(rule => rule());
     var token = StatusToken(status);
     if (token != "") lines = lines.Prepend(Game(token));
-    if (PlaceRotation.Tilt != Quaternion.identity) lines = lines.Append("Rotation: " + HammerHelper.PrintYXZ(tr.rotation.eulerAngles));
+    if (PlaceRotation.Tilt != Quaternion.identity) lines = lines.Append("Rotation: " + HammerHelper.PrintYXZ(Angles(tr.rotation)));
     Text = string.Join("\n", lines);
     return Text;
   }
@@ -95,6 +95,24 @@ public static class PlacementInfo
 
   private static Vector3 Point(Transform child, Transform ghost) => ghost.TransformPoint(Prefab!.InverseTransformPoint(child.position));
 
+  private static Vector3 Angles(Quaternion rotation)
+  {
+    var forward = rotation * Vector3.forward;
+    var right = rotation * Vector3.right;
+    var flat = Mathf.Sqrt(forward.x * forward.x + forward.z * forward.z);
+    var x = Mathf.Atan2(-forward.y, flat) * Mathf.Rad2Deg;
+    var y = (flat < 1e-4f ? Mathf.Atan2(-right.z, right.x) : Mathf.Atan2(forward.x, forward.z)) * Mathf.Rad2Deg;
+    var z = flat < 1e-4f ? 0f : Mathf.Atan2(right.y, (rotation * Vector3.up).y) * Mathf.Rad2Deg;
+    if (TiltSize(180f - x, z + 180f) < TiltSize(x, z))
+    {
+      x = 180f - x;
+      y += 180f;
+      z += 180f;
+    }
+    return new(Wrap(x), Wrap(y), Wrap(z));
+  }
+  private static float TiltSize(float x, float z) => Mathf.Abs(Mathf.DeltaAngle(0f, x)) + Mathf.Abs(Mathf.DeltaAngle(0f, z));
+  private static float Wrap(float angle) => Mathf.Repeat(Mathf.Round(angle * 1000f) / 1000f, 360f);
   private static string Game(string token) => Localization.instance.Localize(token);
   private static string Detail(string value) => " (" + value + ")";
   private static string Needs(float cover, float limit) => Detail($"cover {Percent(cover)}, needs {Limit(limit)} {Red("↑")}");
