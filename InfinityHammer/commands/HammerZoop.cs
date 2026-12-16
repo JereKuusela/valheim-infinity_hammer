@@ -74,19 +74,33 @@ public partial class ObjectSelection : BaseSelection
   private Vector3 ZoopOffset = new();
   private Quaternion ZoopRotation = Quaternion.identity;
   private readonly Dictionary<Vector3Int, List<GameObject>> Zoops = [];
+  public static ZoopMode ZoopMode = ZoopMode.Straight;
   public void ZoopReset()
+  {
+    RemoveZoops();
+    ZoopsX = 0;
+    ZoopsY = 0;
+    ZoopsZ = 0;
+    ZoopOffset = new();
+    ZoopPostprocess();
+  }
+  public void ZoopRefresh()
+  {
+    if (Zoops.Count == 0) return;
+    var indices = Zoops.Keys.ToList();
+    RemoveZoops();
+    foreach (var index in indices)
+      AddChildSub(index);
+    ZoopPostprocess();
+  }
+  private void RemoveZoops()
   {
     foreach (var zoop in Zoops.Values.SelectMany(objs => objs))
     {
       if (zoop)
         RemoveObject(zoop);
     }
-    ZoopsX = 0;
-    ZoopsY = 0;
-    ZoopsZ = 0;
-    ZoopOffset = new();
     Zoops.Clear();
-    ZoopPostprocess();
   }
   private void RemoveChildSub(Vector3Int index)
   {
@@ -115,9 +129,13 @@ public partial class ObjectSelection : BaseSelection
   private void AddChildSub(Vector3Int index)
   {
     var baseObjects = BaseObjects;
-    var shift = GetOffset(index) - (Zoops.Count > 0 ? GetOffset(Zoops.First().Key) : Vector3.zero);
-    var positions = baseObjects.Select(obj => (UsesSelectionRoot ? obj.transform.localPosition : Vector3.zero) + shift).ToList();
+    var (target, turn) = GetPose(index);
+    var (origin, originTurn) = Zoops.Count > 0 ? GetPose(Zoops.First().Key) : (Vector3.zero, Quaternion.identity);
+    var rotation = turn * Quaternion.Inverse(originTurn);
+    var positions = baseObjects.Select(obj => target + rotation * ((UsesSelectionRoot ? obj.transform.localPosition : Vector3.zero) - origin)).ToList();
     Zoops[index] = baseObjects.Select((obj, i) => AddObject(obj.GetComponent<ZNetView>(), positions[i], Objects[i])).ToList();
+    foreach (var obj in Zoops[index])
+      obj.transform.localRotation = rotation * obj.transform.localRotation;
     if (Configuration.ZoopMagic == ZoopMagicMode.Mild) Center();
     if (Configuration.ZoopMagic == ZoopMagicMode.Wild) CenterOnRandomChild();
   }
@@ -161,13 +179,18 @@ public partial class ObjectSelection : BaseSelection
       for (var y = 0; Math.Abs(y) <= Math.Abs(ZoopsY); y += Sign(ZoopsY))
         AddChildSub(new(x, y, ZoopsZ));
   }
-  private Vector3 GetOffset(Vector3Int index)
+  private (Vector3, Quaternion) GetPose(Vector3Int index)
   {
     var offset = ZoopOffset;
     offset.x *= index.x;
     offset.y *= index.y;
     offset.z *= index.z;
-    return ZoopRotation * offset;
+    var angle = ZoopMode == ZoopMode.Curve ? Configuration.ZoopCurveAngle : 0f;
+    if (angle == 0f) return (ZoopRotation * offset, Quaternion.identity);
+    var turn = Quaternion.Euler(0f, angle * index.x, 0f);
+    var center = Vector3.forward * (ZoopOffset.x / 2f / Mathf.Tan(angle * Mathf.Deg2Rad / 2f));
+    offset.x = 0f;
+    return (ZoopRotation * (turn * (center + offset) - center), turn);
   }
   private List<GameObject> BaseObjects
   {

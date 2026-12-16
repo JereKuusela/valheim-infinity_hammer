@@ -142,6 +142,7 @@ public class Initialize
     new HammerSaveCommand();
     new HammerMirrorCommand();
     new HammerZoopCommand();
+    new HammerZoopModeCommand();
     new HammerMeasureCommand();
     new HammerPosCommand();
     new HammerMenuCommand();
