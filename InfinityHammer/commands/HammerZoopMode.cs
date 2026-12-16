@@ -53,8 +53,9 @@ public class HammerZoopModeCommand
       if (index == 0) return ParameterInfo.Create("Multiplier for the zoop curve angle. Negative direction divides instead.");
       return ParameterInfo.None;
     });
-    Helper.Command("hammer_zoop_angle", "[multiplier=2] - Multiplies the zoop curve angle and sets the curve mode.", (args) =>
+    Helper.Command("hammer_zoop_angle", "[multiplier=2] - Multiplies the zoop curve angle in the curve mode.", (args) =>
     {
+      if (ObjectSelection.ZoopMode != ZoopMode.Curve) return;
       var multiplier = args.Length > 1 ? Parse.Float(args[1], 2f) : 2f;
       if (Parse.Direction(args.Args, 2) < 0) multiplier = 1f / multiplier;
       Configuration.configZoopCurveAngle.Value = (Configuration.ZoopCurveAngle * multiplier).ToString(CultureInfo.InvariantCulture);

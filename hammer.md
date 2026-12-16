@@ -198,7 +198,7 @@ Current zoop can be reset with command `hammer_zoop_reset`.
 
 Zoop mode can be cycled or set with command `hammer_zoop_mode [straight/curve] [angle]`. Curve mode turns each horizontal zoop by the angle (setting "Zoop curve angle", default 22.5).
 
-Command `hammer_zoop_angle [multiplier=2]` multiplies the angle. The bind Zoop curve angle (mouse wheel) doubles or halves it.
+Command `hammer_zoop_angle [multiplier=2]` multiplies the angle in the curve mode. The bind Zoop curve angle (mouse wheel) doubles or halves it.
 
 Examples:
 
