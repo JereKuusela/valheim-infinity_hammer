@@ -12,6 +12,7 @@ public partial class Configuration
   public static ConfigEntry<KeyboardShortcut> zoopHorizontal;
   public static ConfigEntry<KeyboardShortcut> zoopVertical;
   public static ConfigEntry<KeyboardShortcut> zoopForward;
+  public static ConfigEntry<KeyboardShortcut> zoopMode;
   public static ConfigEntry<KeyboardShortcut> moveUp;
   public static ConfigEntry<KeyboardShortcut> moveUpLarge;
   public static ConfigEntry<KeyboardShortcut> moveDown;
@@ -90,5 +91,6 @@ public partial class Configuration
     redo = wrapper.BindCommand("redo", section, "Redo", new KeyboardShortcut(KeyCode.Keypad9), "Redo actions.");
     grid = wrapper.BindCommand(() => $"hammer_grid {gridPrecision.Value} 0,0,0", section, "Grid", new KeyboardShortcut(KeyCode.None), "Toggles grid.", "build, command");
     gridHold = wrapper.BindCommand(() => $"hammer_grid {gridPrecision.Value} 0,0,0", section, "Grid hold", new KeyboardShortcut(KeyCode.None), "Enables grid when keys are down.", "hammer_grid", "build, command");
+    zoopMode = wrapper.BindCommand("hammer_zoop_mode", section, "Cycle zoop mode", new KeyboardShortcut(KeyCode.None), "Cycles the zoop mode: Straight or Curve (each horizontal zoop turns by the zoop curve angle).", "build, command");
   }
 }

@@ -196,6 +196,8 @@ The recommended way is to set a keybinding in the config. Custom bindings can al
 
 Current zoop can be reset with command `hammer_zoop_reset`.
 
+Zoop mode can be cycled or set with command `hammer_zoop_mode [straight/curve] [angle]`. Curve mode turns each horizontal zoop by the angle (setting "Zoop curve angle", default 22.5).
+
 Examples:
 
 - `hammer_zoop_right auto`: Clones the selected object to next to it.
