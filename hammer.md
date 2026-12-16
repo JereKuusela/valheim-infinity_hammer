@@ -141,7 +141,7 @@ Following commands exist for this:
   - World: The world directions (forward is north).
   - Object: The rotation of the piece at the center of the selection. Same as Hybrid when placing a single object.
   - Player: The direction of the camera (not the character) when the mode is set. Set it again to update the direction.
-    - Rounded to the closest rotation step from the rotation of the placement ghost. The step is based on the snap divisions of Gizmo or the setting Rotate amount (default 22.5 degrees).
+    - Rounded to the closest rotation step from the rotation of the placement ghost. The step is based on the snap divisions of Gizmo or the setting Rotate amount (default 22.5 degrees). The setting Rotate step sets it as steps per full turn.
   - In every mode, rotating the placement ghost also rotates the offset. The ghost turns around the frozen position.
 - `hammer_move_right [meters or number*auto]`: Moves the placement towards right left direction.
 - `hammer_move_up [meters or number*auto]`: Moves the placement towards the up direction.
@@ -154,7 +154,7 @@ Following commands exist for this:
 
 Recommended to install either [Comfy Gizmo](https://thunderstore.io/c/valheim/p/ComfyMods/Gizmo/) or [Gizmo Reloaded](https://thunderstore.io/c/valheim/p/Asbjorn/M3TO_Gizmo_Reloaded/). Check their documentation how to use them if needed.
 
-Without them, the binds Rotate X and Rotate Z (mouse wheel) rotate the other axes and rotation rings are shown.
+Without them, the binds Rotate X and Rotate Z (mouse wheel) rotate the other axes. An arrow shows the rotate direction.
 
 The binds Halve rotate amount and Double rotate amount change the setting Rotate amount.
 
@@ -321,7 +321,7 @@ Visual settings work even without cheat access. These all are disabled by defaul
 - No move direction arrow: Hides the arrow that shows the move direction when it changes.
 - No placement info: Hides the placement info next to the crosshair.
 - No placement marker: Hides the yellow placement marker (also affects Gizmo mod).
-- No rotation gizmo: Hides the rotation rings when Gizmo mod is not installed.
+- No rotate direction arrow: Hides the arrow that shows the rotate direction when Gizmo mod is not installed.
 - No support indicator: Hides the color that shows support.
 
 ### Output

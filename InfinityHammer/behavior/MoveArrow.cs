@@ -15,14 +15,14 @@ public class MoveArrow : MonoBehaviour
   private static readonly Vector3 TipBottom = new(0f, -0.05f, 0.25f);
   private static readonly Vector3 RightBottom = new(0.15f, -0.05f, -0.25f);
   private static readonly Vector3 LeftBottom = new(-0.15f, -0.05f, -0.25f);
-  private static readonly Vector3[] Head = [
+  public static readonly Vector3[] Head = [
     TipTop, RightTop, LeftTop,
     TipBottom, LeftBottom, RightBottom,
     LeftTop, RightTop, RightBottom, LeftBottom,
     RightTop, TipTop, TipBottom, RightBottom,
     TipTop, LeftTop, LeftBottom, TipBottom,
   ];
-  private static readonly int[] HeadTriangles = [0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 8, 9, 10, 11, 12, 10, 12, 13, 14, 15, 16, 14, 16, 17];
+  public static readonly int[] HeadTriangles = [0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 8, 9, 10, 11, 12, 10, 12, 13, 14, 15, 16, 14, 16, 17];
   private static MoveArrow? Instance;
 #nullable disable
   private GameObject Ghost;
@@ -64,6 +64,23 @@ public class MoveArrow : MonoBehaviour
 
     var rotation = ghost.transform.rotation;
     var frame = Position.Frame(rotation);
+    var area = Measure(ghost, frame);
+    Reach = area.extents.z;
+    LocalCenter = Quaternion.Inverse(rotation) * frame * area.center;
+    Length = 2f * (Reach + Margin);
+    Heads = Mathf.CeilToInt(Length / Spacing);
+    Vertices = new Vector3[Heads * Head.Length];
+    Colors = new Color[Heads * Head.Length];
+    UpdateVisual();
+    var triangles = new int[Heads * HeadTriangles.Length];
+    for (var i = 0; i < triangles.Length; i++)
+      triangles[i] = HeadTriangles[i % HeadTriangles.Length] + i / HeadTriangles.Length * Head.Length;
+    Mesh.triangles = triangles;
+    Mesh.bounds = new Bounds(Vector3.zero, (Length + 1f) * Vector3.one);
+  }
+
+  public static Bounds Measure(GameObject ghost, Quaternion frame)
+  {
     var toFrame = Quaternion.Inverse(frame);
     var piece = Position.CenterPiece ? Position.CenterPiece!.gameObject : ghost;
     Bounds? bounds = null;
@@ -80,19 +97,7 @@ public class MoveArrow : MonoBehaviour
         bounds = current;
       }
     }
-    var area = bounds ?? new Bounds(toFrame * (piece.transform.position - ghost.transform.position), Vector3.zero);
-    Reach = area.extents.z;
-    LocalCenter = Quaternion.Inverse(rotation) * frame * area.center;
-    Length = 2f * (Reach + Margin);
-    Heads = Mathf.CeilToInt(Length / Spacing);
-    Vertices = new Vector3[Heads * Head.Length];
-    Colors = new Color[Heads * Head.Length];
-    UpdateVisual();
-    var triangles = new int[Heads * HeadTriangles.Length];
-    for (var i = 0; i < triangles.Length; i++)
-      triangles[i] = HeadTriangles[i % HeadTriangles.Length] + i / HeadTriangles.Length * Head.Length;
-    Mesh.triangles = triangles;
-    Mesh.bounds = new Bounds(Vector3.zero, (Length + 1f) * Vector3.one);
+    return bounds ?? new Bounds(toFrame * (piece.transform.position - ghost.transform.position), Vector3.zero);
   }
 
   public void LateUpdate()
