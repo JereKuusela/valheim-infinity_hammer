@@ -61,5 +61,19 @@ public class HammerZoopModeCommand
       Configuration.configZoopCurveAngle.Value = (Configuration.ZoopCurveAngle * multiplier).ToString(CultureInfo.InvariantCulture);
       Set(ZoopMode.Curve);
     });
+    AutoComplete.Register("hammer_zoop_gap", (int index) =>
+    {
+      if (index == 0) return ParameterInfo.Create("Meters added to the zoop gap. Negative direction removes instead.");
+      return ParameterInfo.None;
+    });
+    Helper.Command("hammer_zoop_gap", "[meters=0.5] - Changes the gap between zooped objects.", (args) =>
+    {
+      var meters = args.Length > 1 ? Parse.Float(args[1], 0.5f) : 0.5f;
+      if (Parse.Direction(args.Args, 2) < 0) meters = -meters;
+      Configuration.configZoopGap.Value = (Configuration.ZoopGap + meters).ToString(CultureInfo.InvariantCulture);
+      if (Selection.Get() is ObjectSelection selected)
+        selected.ZoopRefresh();
+      HammerHelper.Message(args.Context, $"Zoop gap set to {Configuration.ZoopGap.ToString("F1", CultureInfo.InvariantCulture)}.");
+    });
   }
 }

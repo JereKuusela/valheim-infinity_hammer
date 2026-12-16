@@ -55,6 +55,8 @@ public partial class Configuration
   public static string ZoopMagic => configZoopMagic.Value;
   public static ConfigEntry<string> configZoopCurveAngle;
   public static float ZoopCurveAngle => Parse.Float(configZoopCurveAngle.Value);
+  public static ConfigEntry<string> configZoopGap;
+  public static float ZoopGap => Parse.Float(configZoopGap.Value);
 
   public static ConfigEntry<bool> configResetOffsetOnUnfreeze;
   public static bool ResetOffsetOnUnfreeze => configResetOffsetOnUnfreeze.Value;
@@ -116,6 +118,7 @@ public partial class Configuration
     configPreserveWear = wrapper.Bind(section, "Preserve wear levels", false, "Prevents wear level from being overridden by invulnerability");
     configZoopMagic = wrapper.Bind(section, "Zoop magic mode", ZoopMagicMode.Off, new ConfigDescription("Zoop magic mode.", new AcceptableValueList<string>(ZoopMagicMode.Off, ZoopMagicMode.Mild, ZoopMagicMode.Wild)));
     configZoopCurveAngle = wrapper.Bind(section, "Zoop curve angle", "22.5", "Degrees that each zoop turns in the curve zoop mode. For example 22.5 makes a circle of 16 pieces.");
+    configZoopGap = wrapper.Bind(section, "Zoop gap", "0", "Meters between zooped objects. Negative value overlaps them.");
     configCenterPiece = wrapper.Bind(section, "Center piece mode", CenterPieceMode.Hover, new ConfigDescription("How the center object is picked when selecting multiple objects.", new AcceptableValueList<string>(CenterPieceMode.Hover, CenterPieceMode.Legacy)));
 
     configNoCreator = wrapper.Bind(section, "No creator", false, "Reduces save data by not setting the creator id.");
