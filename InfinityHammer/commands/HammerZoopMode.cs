@@ -14,7 +14,9 @@ public class HammerZoopModeCommand
   private static string Name(ZoopMode mode)
   {
     if (mode != ZoopMode.Curve) return mode.ToString();
-    return $"Curve ({Configuration.ZoopCurveAngle.ToString("0.##", CultureInfo.InvariantCulture)}°)";
+    var angle = Configuration.ZoopCurveAngle;
+    var count = angle == 0f ? "" : $", {(360f / Math.Abs(angle)).ToString("0.#", CultureInfo.InvariantCulture)} per circle";
+    return $"Curve ({angle.ToString("0.##", CultureInfo.InvariantCulture)}°{count})";
   }
   public HammerZoopModeCommand()
   {
