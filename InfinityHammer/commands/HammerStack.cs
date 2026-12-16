@@ -63,11 +63,11 @@ public class HammerStackCommand
   }
   public HammerStackCommand()
   {
-    Command("hammer_stack_left", "left", amount => new(new(-amount.Min, 0, 0), new(-amount.Max, 0, 0)));
-    Command("hammer_stack_right", "right", amount => new(new(0, amount.Min, 0), new(0, amount.Max, 0)));
-    Command("hammer_stack_down", "down", amount => new(new(0, -amount.Min, 0), new(0, -amount.Max, 0)));
+    Command("hammer_stack_left", "left", amount => new(new(-amount.Max, 0, 0), new(-amount.Min, 0, 0)));
+    Command("hammer_stack_right", "right", amount => new(new(amount.Min, 0, 0), new(amount.Max, 0, 0)));
+    Command("hammer_stack_down", "down", amount => new(new(0, -amount.Max, 0), new(0, -amount.Min, 0)));
     Command("hammer_stack_up", "up", amount => new(new(0, amount.Min, 0), new(0, amount.Max, 0)));
-    Command("hammer_stack_backward", "backward", amount => new(new(0, 0, -amount.Min), new(0, 0, -amount.Max)));
+    Command("hammer_stack_backward", "backward", amount => new(new(0, 0, -amount.Max), new(0, 0, -amount.Min)));
     Command("hammer_stack_forward", "forward", amount => new(new(0, 0, amount.Min), new(0, 0, amount.Max)));
     AutoComplete.Register("hammer_stack", (int index, int subIndex) =>
     {
