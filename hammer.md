@@ -156,6 +156,8 @@ Recommended to install either [Comfy Gizmo](https://thunderstore.io/c/valheim/p/
 
 Without them, the binds Rotate X and Rotate Z (mouse wheel) rotate the other axes and rotation rings are shown.
 
+The binds Halve rotate amount and Double rotate amount change the setting Rotate amount.
+
 For basic usage that is all you need but extra commands are provided for advanced usage.
 
 Fine-tuning the rotation:

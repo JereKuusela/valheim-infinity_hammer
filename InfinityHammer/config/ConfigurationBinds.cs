@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using BepInEx.Configuration;
 using ServerDevcommands;
@@ -36,6 +37,8 @@ public partial class Configuration
   public static ConfigEntry<KeyboardShortcut> resetOffset;
   public static ConfigEntry<KeyboardShortcut> rotateX;
   public static ConfigEntry<KeyboardShortcut> rotateZ;
+  public static ConfigEntry<KeyboardShortcut> rotateHalve;
+  public static ConfigEntry<KeyboardShortcut> rotateDouble;
   public static ConfigEntry<KeyboardShortcut> resetRotation;
   public static ConfigEntry<KeyboardShortcut> moveMode;
   public static ConfigEntry<KeyboardShortcut> undo;
@@ -71,6 +74,8 @@ public partial class Configuration
     zoopVertical = wrapper.BindWheelCommand("hammer_zoop_up auto", section, "Zooping vertical (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Zoops next to each other.", "build");
     rotateX = wrapper.BindWheelCommand(() => $"hammer_rotate_x {rotateAmount.Value}", section, "Rotate X (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Rotates around the X axis.", "build");
     rotateZ = wrapper.BindWheelCommand(() => $"hammer_rotate_z {rotateAmount.Value}", section, "Rotate Z (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Rotates around the Z axis.", "build");
+    rotateHalve = wrapper.BindCommand(() => $"hammer_config rotate_amount {(RotateAmount / 2f).ToString(CultureInfo.InvariantCulture)}", section, "Halve rotate amount", new KeyboardShortcut(KeyCode.None), "Halves the rotate amount.", "build");
+    rotateDouble = wrapper.BindCommand(() => $"hammer_config rotate_amount {(RotateAmount * 2f).ToString(CultureInfo.InvariantCulture)}", section, "Double rotate amount", new KeyboardShortcut(KeyCode.None), "Doubles the rotate amount.", "build");
     moveUp = wrapper.BindCommand(() => $"hammer_move_up {moveAmount.Value}", section, "Move up", new KeyboardShortcut(KeyCode.PageUp), "Precise placement.", "build, command");
     moveUpLarge = wrapper.BindCommand(() => $"hammer_move_up {moveAmountLarge.Value}", section, "Move up (large)", new KeyboardShortcut(KeyCode.PageUp, KeyCode.LeftAlt), "Precise placement.", "build, command");
     moveDown = wrapper.BindCommand(() => $"hammer_move_down {moveAmount.Value}", section, "Move down", new KeyboardShortcut(KeyCode.PageDown), "Precise placement.", "build, command");
