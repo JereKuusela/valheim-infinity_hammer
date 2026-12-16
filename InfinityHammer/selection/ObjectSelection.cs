@@ -434,7 +434,7 @@ public partial class ObjectSelection : BaseSelection
     }
     else
     {
-      HandleMultiple(HammerHelper.GetPlacementGhost());
+      HandleMultiple(HammerHelper.GetPlacementGhost(), obj.transform);
       UnityEngine.Object.Destroy(obj);
     }
 
@@ -560,9 +560,10 @@ public partial class ObjectSelection : BaseSelection
     if (Configuration.ScaleZSyncObjects && view.GetComponent<ZSyncTransform>()) return true;
     return false;
   }
-  private void HandleMultiple(GameObject ghost)
+  private void HandleMultiple(GameObject ghost, Transform placed)
   {
-    ApplyTerrainChanges(ghost.transform.position, ghost.transform.rotation);
+    ApplyTerrainChanges(placed.position, placed.rotation);
+    var rot = placed.rotation * Quaternion.Inverse(ghost.transform.rotation);
     var children = Snapping.GetChildren(ghost);
     for (var i = 0; i < children.Count; i++)
     {
@@ -571,10 +572,12 @@ public partial class ObjectSelection : BaseSelection
       var prefab = ZNetScene.instance.GetPrefab(hash);
       if (prefab)
       {
-        var zdo = DataHelper.Init(hash, ghostChild.transform.position, ghostChild.transform.rotation, ghostChild.transform.lossyScale, GetData(i));
+        var pos = placed.position + rot * (ghostChild.transform.position - ghost.transform.position);
+        var childRot = rot * ghostChild.transform.rotation;
+        var zdo = DataHelper.Init(hash, pos, childRot, ghostChild.transform.lossyScale, GetData(i));
         if (zdo != null)
           DungeonRooms.Reposition(zdo, ghostChild.transform);
-        var childObj = UnityEngine.Object.Instantiate(prefab, ghostChild.transform.position, ghostChild.transform.rotation);
+        var childObj = UnityEngine.Object.Instantiate(prefab, pos, childRot);
         PostProcessPlaced(childObj);
       }
     }
