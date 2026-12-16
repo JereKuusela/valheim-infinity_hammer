@@ -63,7 +63,7 @@ public partial class Configuration
     moveAmount = wrapper.Bind(section, "Move amount", "0.1", "Meters to move with move binds.");
     moveAmountLarge = wrapper.Bind(section, "Move amount large", "1", "Meters to move with large move binds.");
     gridPrecision = wrapper.Bind(section, "Grid precision", "1", "Grid precision in meters.");
-    rotateAmount = wrapper.Bind(section, "Rotate amount", "22.5", "Degrees to rotate with rotate binds. Also the rotation step without Gizmo mod.");
+    rotateAmount = wrapper.Bind(section, "Rotate amount", "22.5", "Degrees to rotate with rotate binds. Also the rotation step without Gizmo mod. For example 22.5 is 16 steps per full turn.");
 
     buildScale = wrapper.BindWheelCommand("hammer_zoom 5%", section, "Build scaling (mouse wheel)", new KeyboardShortcut(KeyCode.LeftShift), "Changes the selection scale.", "build");
     zoopForward = wrapper.BindWheelCommand("hammer_zoop_forward auto", section, "Zooping forward (mouse wheel)", new KeyboardShortcut(KeyCode.None), "Zoops next to each other.", "build");
