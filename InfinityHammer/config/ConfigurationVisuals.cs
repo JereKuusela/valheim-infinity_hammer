@@ -19,8 +19,8 @@ public partial class Configuration
   public static bool HidePieceHealth => hidePieceHealth.Value && Enabled;
   public static ConfigEntry<bool> hideMoveArrow;
   public static bool HideMoveArrow => hideMoveArrow.Value && Enabled;
-  public static ConfigEntry<bool> hideRotationGizmo;
-  public static bool HideRotationGizmo => hideRotationGizmo.Value && Enabled;
+  public static ConfigEntry<bool> hideRotateArrow;
+  public static bool HideRotateArrow => hideRotateArrow.Value && Enabled;
   public static ConfigEntry<bool> hidePlacementInfo;
   public static bool HidePlacementInfo => hidePlacementInfo.Value && Enabled;
   public static ConfigEntry<bool> hideFreezeIcon;
@@ -35,7 +35,7 @@ public partial class Configuration
     hideSupportColor = wrapper.Bind(section, "No support indicator", false, "Hides the color that shows support.");
     hidePieceHealth = wrapper.Bind(section, "No health indicator", false, "Hides the piece health bar.");
     hideMoveArrow = wrapper.Bind(section, "No move direction arrow", false, "Hides the arrow that shows the move direction when it changes.");
-    hideRotationGizmo = wrapper.Bind(section, "No rotation gizmo", false, "Hides the rotation rings when Gizmo mod is not installed.");
+    hideRotateArrow = wrapper.Bind(section, "No rotate direction arrow", false, "Hides the arrow that shows the rotate direction when Gizmo mod is not installed.");
     hidePlacementInfo = wrapper.Bind(section, "No placement info", false, "Hides the placement info next to the crosshair.");
     hideFreezeIcon = wrapper.Bind(section, "No freeze icon", false, "Hides the status effect icon of the frozen placement.");
   }

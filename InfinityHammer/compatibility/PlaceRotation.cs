@@ -30,22 +30,26 @@ public static class PlaceRotation
   {
     var player = Helper.GetPlayer();
     player.m_placeRotation = Mathf.RoundToInt(rotation.eulerAngles.y / 22.5f);
+    RotateArrow.SyncYaw(player.m_placeRotation);
     if (Comfy == null && Reloaded == null)
       Tilt = Quaternion.Inverse(Quaternion.Euler(0f, player.m_placeRotation * 22.5f, 0f)) * rotation;
   }
   public static Quaternion ApplyTilt(Quaternion rotation) => rotation * Tilt;
   public static void RotateX(float rotation)
   {
+    RotateArrow.Show(0, rotation);
     Rotate(new Vector3(rotation, 0f, 0f));
   }
   public static void RotateY(float rotation)
   {
     var player = Helper.GetPlayer();
     player.m_placeRotation = Mathf.RoundToInt(((player.m_placeRotation * 22.5f) + rotation) / 22.5f);
+    RotateArrow.Show(1, rotation);
     Rotate(new Vector3(0f, rotation, 0f));
   }
   public static void RotateZ(float rotation)
   {
+    RotateArrow.Show(2, rotation);
     Rotate(new Vector3(0f, 0f, rotation));
   }
   private static void Rotate(Vector3 rotation) => Rotate(Quaternion.Euler(rotation));

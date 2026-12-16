@@ -154,7 +154,7 @@ Following commands exist for this:
 
 Recommended to install either [Comfy Gizmo](https://thunderstore.io/c/valheim/p/ComfyMods/Gizmo/) or [Gizmo Reloaded](https://thunderstore.io/c/valheim/p/Asbjorn/M3TO_Gizmo_Reloaded/). Check their documentation how to use them if needed.
 
-Without them, the binds Rotate X and Rotate Z (mouse wheel) rotate the other axes and rotation rings are shown.
+Without them, the binds Rotate X and Rotate Z (mouse wheel) rotate the other axes. An arrow shows the rotate direction.
 
 The binds Halve rotate amount and Double rotate amount change the setting Rotate amount.
 
@@ -321,7 +321,7 @@ Visual settings work even without cheat access. These all are disabled by defaul
 - No move direction arrow: Hides the arrow that shows the move direction when it changes.
 - No placement info: Hides the placement info next to the crosshair.
 - No placement marker: Hides the yellow placement marker (also affects Gizmo mod).
-- No rotation gizmo: Hides the rotation rings when Gizmo mod is not installed.
+- No rotate direction arrow: Hides the arrow that shows the rotate direction when Gizmo mod is not installed.
 - No support indicator: Hides the color that shows support.
 
 ### Output
