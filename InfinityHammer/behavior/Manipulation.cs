@@ -44,7 +44,7 @@ public static class Manipulation
       waterSurface = null;
 #nullable enable
     }
-    else
+    else if (__result)
     {
       CurrentNormal = normal;
     }
